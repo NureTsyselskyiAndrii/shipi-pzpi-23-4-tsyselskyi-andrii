@@ -1,0 +1,24 @@
+{
+  "goal": "Опиши ризик A11 з OWASP Top 10:2025",
+  "model": "gemini-3.1-flash-lite",
+  "stop_reason": "llm_unavailable",
+  "steps": 1,
+  "llm_calls": 1,
+  "actions": 0,
+  "seconds": 0.17,
+  "final_answer": "Агент зупинився: модель недоступна (429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.1-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 17h23m34.188661295s.).",
+  "trace": [
+    {
+      "step": 1,
+      "llm_errors": [
+        "429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.1-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 17h23m34.188661295s."
+      ],
+      "action": "stopped",
+      "arguments": null,
+      "decision_summary": "",
+      "observation": null,
+      "seconds": 0.17,
+      "llm_calls": 1
+    }
+  ]
+}

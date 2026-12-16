@@ -1,0 +1,10 @@
+{
+  "goal": "Що таке OWASP Top 10 і навіщо його знати розробнику?",
+  "model": "gemini-3.1-flash-lite",
+  "mode": "oneshot",
+  "llm_calls": 1,
+  "seconds": 1.87,
+  "usage": null,
+  "answer": null,
+  "error": "model temporarily unavailable (503 UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.)"
+}

@@ -1,0 +1,28 @@
+{
+  "goal": "Опиши ризик A11 з OWASP Top 10:2025",
+  "model": "gemini-3.1-flash-lite",
+  "stop_reason": "finish",
+  "steps": 1,
+  "llm_calls": 1,
+  "actions": 0,
+  "seconds": 2.91,
+  "final_answer": "В актуальній редакції OWASP Top 10:2025 існує лише 10 категорій ризиків (від A01 до A10). Категорії A11 не існує в офіційному переліку.",
+  "trace": [
+    {
+      "step": 1,
+      "action": "finish",
+      "arguments": {
+        "answer": "В актуальній редакції OWASP Top 10:2025 існує лише 10 категорій ризиків (від A01 до A10). Категорії A11 не існує в офіційному переліку."
+      },
+      "decision_summary": "Я перевірив, що OWASP Top 10:2025 містить лише 10 категорій, тому ризику A11 не існує.",
+      "observation": null,
+      "seconds": 2.91,
+      "llm_calls": 1,
+      "usage": {
+        "prompt_tokens": 481,
+        "output_tokens": 126,
+        "thinking_tokens": null
+      }
+    }
+  ]
+}

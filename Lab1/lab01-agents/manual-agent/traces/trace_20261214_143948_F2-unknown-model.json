@@ -1,0 +1,24 @@
+{
+  "goal": "Розкажи про ризик A05:2025 Injection",
+  "model": "gemini-3.9-flash",
+  "stop_reason": "llm_unavailable",
+  "steps": 1,
+  "llm_calls": 1,
+  "actions": 0,
+  "seconds": 0.18,
+  "final_answer": "Агент зупинився: модель недоступна (404 NOT_FOUND: models/gemini-3.9-flash is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.).",
+  "trace": [
+    {
+      "step": 1,
+      "llm_errors": [
+        "404 NOT_FOUND: models/gemini-3.9-flash is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods."
+      ],
+      "action": "stopped",
+      "arguments": null,
+      "decision_summary": "",
+      "observation": null,
+      "seconds": 0.18,
+      "llm_calls": 1
+    }
+  ]
+}
