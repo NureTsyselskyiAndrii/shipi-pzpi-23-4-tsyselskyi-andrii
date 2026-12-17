@@ -1,0 +1,199 @@
+{
+  "state": {
+    "drafts": 2,
+    "feedback": "Використовуйте параметр cache: true у кроці setup-dotnet замість ручного керування кешем для оптимізації відновлення пакетів.; Додайте налаштування concurrency для автоматичного скасування застарілих запусків workflow при частих пушах.",
+    "format_issues": [],
+    "check_history": [
+      0,
+      0
+    ],
+    "request": "Лінтинг і модульні тести .NET 8 застосунку з кешуванням NuGet-пакетів; запускати лише тоді, коли змінено файли в каталозі src.",
+    "draft": {
+      "file_name": "dotnet-ci.yml",
+      "workflow_yaml": "name: .NET CI\n\non:\n  push:\n    paths:\n      - 'src/**'\n  pull_request:\n    paths:\n      - 'src/**'\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n\npermissions:\n  contents: read\n\njobs:\n  build-and-test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n\n      - name: Setup .NET 8\n        uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: '8.0.x'\n          cache: true\n\n      - name: Restore dependencies\n        run: dotnet restore src/App.sln\n\n      - name: Lint (Format check)\n        run: dotnet format src/App.sln --verify-no-changes --verbosity normal\n\n      - name: Run unit tests\n        run: dotnet test src/App.sln --no-restore --configuration Release",
+      "design_notes": [
+        "Використано concurrency для автоматичного скасування попередніх збірок у межах однієї гілки.",
+        "Налаштовано тригери на основі шляхів (paths) для виконання лише при змінах у каталозі src.",
+        "Використано вбудований параметр cache: true у кроці setup-dotnet для автоматизації кешування NuGet-пакетів.",
+        "Встановлено ліміт часу виконання (timeout-minutes) для оптимізації використання ресурсів."
+      ],
+      "assumptions": [
+        "У кореневому каталозі src існує файл розв'язку App.sln.",
+        "Проєкт використовує .NET 8 SDK.",
+        "Команда dotnet format налаштована для перевірки стилю коду в проєкті.",
+        "Unit-тести доступні через команду dotnet test."
+      ]
+    },
+    "cost_review": {
+      "estimated_minutes_per_run": 5,
+      "findings": [
+        {
+          "impact": "medium",
+          "issue": "Команда dotnet restore виконується окремо після setup-dotnet, хоча кешування вже активовано.",
+          "recommendation": "Видаліть окремий крок dotnet restore, оскільки команда dotnet test автоматично викликає restore, а кешування вже підключено через параметри setup-dotnet."
+        },
+        {
+          "impact": "low",
+          "issue": "Збірка та тестування виконуються в одному великому кроці, що ускладнює діагностику та час виконання.",
+          "recommendation": "Використовуйте прапорець --no-build у кроці dotnet test, якщо крок dotnet build виконується окремо, щоб уникнути повторної компіляції коду."
+        },
+        {
+          "impact": "low",
+          "issue": "За замовчуванням використовуються ресурси, які можуть бути надлишковими для швидких тестів.",
+          "recommendation": "Використовуйте змінну середовища DOTNET_NOLOGO та DOTNET_CLI_TELEMETRY_OPTOUT, щоб зменшити накладні витрати часу на логування та збір телеметрії."
+        }
+      ]
+    },
+    "security_review": {
+      "least_privilege_permissions": true,
+      "findings": [
+        {
+          "category": "supply_chain",
+          "severity": "medium",
+          "issue": "Використання дій без фіксації версій (pinning) за хешем SHA, що залишає ризик виконання скомпрометованого коду при оновленні тегів.",
+          "recommendation": "Використовуйте версії з хешем commit SHA, наприклад: actions/checkout@a5ac7e51b41094c92402da3b243769053800c29a замість actions/checkout@v4."
+        }
+      ]
+    },
+    "verdict": {
+      "decision": "APPROVE",
+      "comments": [
+        "Для підвищення безпеки зафіксуйте версії дій (actions) за хешем SHA-256 замість використання тегів.",
+        "Видаліть окремий крок dotnet restore, оскільки він надлишковий при налаштованому кешуванні та подальшому виконанні dotnet test.",
+        "Розділіть збірку та тестування на окремі етапи (dotnet build та dotnet test --no-build) для кращої діагностики.",
+        "Додайте змінні середовища DOTNET_NOLOGO та DOTNET_CLI_TELEMETRY_OPTOUT для зменшення накладних витрат."
+      ]
+    },
+    "stop_reason": "approved",
+    "report": "# Workflow `dotnet-ci.yml`\n\nЗапит: Лінтинг і модульні тести .NET 8 застосунку з кешуванням NuGet-пакетів; запускати лише тоді, коли змінено файли в каталозі src.\n\n## Workflow\n```yaml\nname: .NET CI\n\non:\n  push:\n    paths:\n      - 'src/**'\n  pull_request:\n    paths:\n      - 'src/**'\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n\npermissions:\n  contents: read\n\njobs:\n  build-and-test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n\n      - name: Setup .NET 8\n        uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: '8.0.x'\n          cache: true\n\n      - name: Restore dependencies\n        run: dotnet restore src/App.sln\n\n      - name: Lint (Format check)\n        run: dotnet format src/App.sln --verify-no-changes --verbosity normal\n\n      - name: Run unit tests\n        run: dotnet test src/App.sln --no-restore --configuration Release\n```\n\n## Рішення автора\n- Використано concurrency для автоматичного скасування попередніх збірок у межах однієї гілки.\n- Налаштовано тригери на основі шляхів (paths) для виконання лише при змінах у каталозі src.\n- Використано вбудований параметр cache: true у кроці setup-dotnet для автоматизації кешування NuGet-пакетів.\n- Встановлено ліміт часу виконання (timeout-minutes) для оптимізації використання ресурсів.\n\n## Припущення\n- У кореневому каталозі src існує файл розв'язку App.sln.\n- Проєкт використовує .NET 8 SDK.\n- Команда dotnet format налаштована для перевірки стилю коду в проєкті.\n- Unit-тести доступні через команду dotnet test.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 2 з 2\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: так; кеш: так\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використання дій без фіксації версій (pinning) за хешем SHA, що залишає ризик виконання скомпрометованого коду при оновленні тегів. → Використовуйте версії з хешем commit SHA, наприклад: actions/checkout@a5ac7e51b41094c92402da3b243769053800c29a замість actions/checkout@v4.\n\n## Вартість (оцінка 5 хв на запуск)\n- **medium**: Команда dotnet restore виконується окремо після setup-dotnet, хоча кешування вже активовано. → Видаліть окремий крок dotnet restore, оскільки команда dotnet test автоматично викликає restore, а кешування вже підключено через параметри setup-dotnet.\n- **low**: Збірка та тестування виконуються в одному великому кроці, що ускладнює діагностику та час виконання. → Використовуйте прапорець --no-build у кроці dotnet test, якщо крок dotnet build виконується окремо, щоб уникнути повторної компіляції коду.\n- **low**: За замовчуванням використовуються ресурси, які можуть бути надлишковими для швидких тестів. → Використовуйте змінну середовища DOTNET_NOLOGO та DOTNET_CLI_TELEMETRY_OPTOUT, щоб зменшити накладні витрати часу на логування та збір телеметрії.\n\n## Рішення\nAPPROVE після 2 чернеток (причина зупинки: approved).",
+    "workflow_file": "name: .NET CI\n\non:\n  push:\n    paths:\n      - 'src/**'\n  pull_request:\n    paths:\n      - 'src/**'\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n\npermissions:\n  contents: read\n\njobs:\n  build-and-test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n\n      - name: Setup .NET 8\n        uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: '8.0.x'\n          cache: true\n\n      - name: Restore dependencies\n        run: dotnet restore src/App.sln\n\n      - name: Lint (Format check)\n        run: dotnet format src/App.sln --verify-no-changes --verbosity normal\n\n      - name: Run unit tests\n        run: dotnet test src/App.sln --no-restore --configuration Release\n"
+  },
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 2.26,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"dotnet-ci.yml\",\n  \"workflow_yaml\": \"name: .NET CI\\n\\non:\\n  push:\\n    paths:\\n      - 'src/**'\\n  pull_request:\\n    paths:\\n      - 'src/**'\\n\\npermissions:\\n  contents: read\\n\\njobs:\\n  build-and-test:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 15\\n    steps:\\n      - nam"
+    },
+    {
+      "t": 2.27,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 4.39,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 4,\n  \"findings\": [\n    {\n      \"impact\": \"high\",\n      \"issue\": \"Команда dotnet restore запускається окремо після кроку кешування, що може призвести до повторного завантаження пакетів, яких немає в кеші.\",\n      \"recommendation\": \"Використовуйте action `actions/setup"
+    },
+    {
+      "t": 5.94,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": []\n}"
+    },
+    {
+      "t": 5.94,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 7.02,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Використовуйте параметр cache: true у кроці setup-dotnet замість ручного керування кешем для оптимізації відновлення пакетів.\",\n    \"Додайте налаштування concurrency для автоматичного скасування застарілих запусків workflow при частих пушах.\"\n  ]\n}"
+    },
+    {
+      "t": 7.02,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 9.21,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"dotnet-ci.yml\",\n  \"workflow_yaml\": \"name: .NET CI\\n\\non:\\n  push:\\n    paths:\\n      - 'src/**'\\n  pull_request:\\n    paths:\\n      - 'src/**'\\n\\nconcurrency:\\n  group: ${{ github.workflow }}-${{ github.ref }}\\n  cancel-in-progress: true\\n\\npermissions:\\n  contents: read\\n\\njobs:\\n"
+    },
+    {
+      "t": 9.21,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 10.69,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@2",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Команда dotnet restore виконується окремо після setup-dotnet, хоча кешування вже активовано.\",\n      \"recommendation\": \"Видаліть окремий крок dotnet restore, оскільки команда dotnet test автоматично в"
+    },
+    {
+      "t": 11.9,
+      "author": "security_reviewer",
+      "node": "security_reviewer@2",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання дій без фіксації версій (pinning) за хешем SHA, що залишає ризик виконання скомпрометованого коду при оновленні тегів.\",\n      \"recommendation\": \""
+    },
+    {
+      "t": 11.9,
+      "author": "gha_team",
+      "node": "reviews@2",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 14.77,
+      "author": "devops_lead",
+      "node": "devops_lead@2",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Для підвищення безпеки зафіксуйте версії дій (actions) за хешем SHA-256 замість використання тегів.\",\n    \"Видаліть окремий крок dotnet restore, оскільки він надлишковий при налаштованому кешуванні та подальшому виконанні dotnet test.\",\n    \"Розділіть "
+    },
+    {
+      "t": 14.77,
+      "author": "gha_team",
+      "node": "gate@2",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 14.77,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `dotnet-ci.yml`\n\nЗапит: Лінтинг і модульні тести .NET 8 застосунку з кешуванням NuGet-пакетів; запускати лише тоді, коли змінено файли в каталозі src.\n\n## Workflow\n```yaml\nname: .NET CI\n\non:\n  push:\n    paths:\n      - 'src/**'\n  pull_request:\n    paths:\n      - 'src/**'\n\nconcurrency:\n  gr"
+    }
+  ],
+  "llm_calls": {
+    "pipeline_writer": 2,
+    "cost_reviewer": 2,
+    "security_reviewer": 2,
+    "devops_lead": 2
+  },
+  "tokens": {
+    "pipeline_writer": 1779,
+    "cost_reviewer": 2106,
+    "security_reviewer": 1537,
+    "devops_lead": 3271
+  },
+  "seconds": 14.77,
+  "final_text": "# Workflow `dotnet-ci.yml`\n\nЗапит: Лінтинг і модульні тести .NET 8 застосунку з кешуванням NuGet-пакетів; запускати лише тоді, коли змінено файли в каталозі src.\n\n## Workflow\n```yaml\nname: .NET CI\n\non:\n  push:\n    paths:\n      - 'src/**'\n  pull_request:\n    paths:\n      - 'src/**'\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n\npermissions:\n  contents: read\n\njobs:\n  build-and-test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n\n      - name: Setup .NET 8\n        uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: '8.0.x'\n          cache: true\n\n      - name: Restore dependencies\n        run: dotnet restore src/App.sln\n\n      - name: Lint (Format check)\n        run: dotnet format src/App.sln --verify-no-changes --verbosity normal\n\n      - name: Run unit tests\n        run: dotnet test src/App.sln --no-restore --configuration Release\n```\n\n## Рішення автора\n- Використано concurrency для автоматичного скасування попередніх збірок у межах однієї гілки.\n- Налаштовано тригери на основі шляхів (paths) для виконання лише при змінах у каталозі src.\n- Використано вбудований параметр cache: true у кроці setup-dotnet для автоматизації кешування NuGet-пакетів.\n- Встановлено ліміт часу виконання (timeout-minutes) для оптимізації використання ресурсів.\n\n## Припущення\n- У кореневому каталозі src існує файл розв'язку App.sln.\n- Проєкт використовує .NET 8 SDK.\n- Команда dotnet format налаштована для перевірки стилю коду в проєкті.\n- Unit-тести доступні через команду dotnet test.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 2 з 2\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: так; кеш: так\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використання дій без фіксації версій (pinning) за хешем SHA, що залишає ризик виконання скомпрометованого коду при оновленні тегів. → Використовуйте версії з хешем commit SHA, наприклад: actions/checkout@a5ac7e51b41094c92402da3b243769053800c29a замість actions/checkout@v4.\n\n## Вартість (оцінка 5 хв на запуск)\n- **medium**: Команда dotnet restore виконується окремо після setup-dotnet, хоча кешування вже активовано. → Видаліть окремий крок dotnet restore, оскільки команда dotnet test автоматично викликає restore, а кешування вже підключено через параметри setup-dotnet.\n- **low**: Збірка та тестування виконуються в одному великому кроці, що ускладнює діагностику та час виконання. → Використовуйте прапорець --no-build у кроці dotnet test, якщо крок dotnet build виконується окремо, щоб уникнути повторної компіляції коду.\n- **low**: За замовчуванням використовуються ресурси, які можуть бути надлишковими для швидких тестів. → Використовуйте змінну середовища DOTNET_NOLOGO та DOTNET_CLI_TELEMETRY_OPTOUT, щоб зменшити накладні витрати часу на логування та збір телеметрії.\n\n## Рішення\nAPPROVE після 2 чернеток (причина зупинки: approved)."
+}

@@ -1,0 +1,19 @@
+id,system,repeat,route,agents,yaml_found,yaml_issues,jobs,pinned_actions,llm_calls,tokens,seconds
+R1,coordinator,1,pipeline_expert > security_expert > cost_expert,3,True,0,1,2/2,5,4716,8.57
+R1,coordinator,2,security_expert > cost_expert > pipeline_expert,3,True,0,1,2/2,5,5284,11.17
+R1,coordinator,3,cost_expert > pipeline_expert > security_expert,3,True,1,1,1/2,5,5491,9.56
+R2,coordinator,1,pipeline_expert > security_expert > cost_expert,3,True,0,1,3/3,7,6626,23.52
+R2,coordinator,2,cost_expert > pipeline_expert > security_expert,3,True,0,1,4/4,5,5233,22.75
+R2,coordinator,3,pipeline_expert > security_expert > cost_expert,3,True,0,1,4/4,5,4950,8.34
+R3,coordinator,1,pipeline_expert > security_expert > cost_expert,3,True,0,1,2/2,7,7358,15.06
+R3,coordinator,2,pipeline_expert > security_expert > cost_expert,3,True,0,1,2/2,7,6507,30.59
+R3,coordinator,3,pipeline_expert > security_expert > cost_expert,3,True,0,1,2/2,7,6227,42.88
+R1,team,1,pipeline_writer > cost_reviewer > security_reviewer > devops_lead,4,True,0,1,2/2,8,8260,29.34
+R1,team,2,pipeline_writer > security_reviewer > cost_reviewer > devops_lead,4,True,0,1,2/2,8,7248,19.45
+R1,team,3,pipeline_writer > security_reviewer > cost_reviewer > devops_lead,4,True,0,1,2/2,12,12627,20.6
+R2,team,1,pipeline_writer > security_reviewer > cost_reviewer > devops_lead,4,True,0,1,4/4,4,3574,8.67
+R2,team,2,pipeline_writer > cost_reviewer > security_reviewer > devops_lead,4,True,0,1,3/3,4,3724,7.39
+R2,team,3,pipeline_writer > security_reviewer > cost_reviewer > devops_lead,4,True,0,1,4/4,12,14197,24.42
+R3,team,1,pipeline_writer > security_reviewer > cost_reviewer > devops_lead,4,True,0,1,2/2,4,3707,19.38
+R3,team,2,pipeline_writer > security_reviewer > cost_reviewer > devops_lead,4,True,0,1,2/2,8,7675,16.91
+R3,team,3,pipeline_writer > cost_reviewer > security_reviewer > devops_lead,4,True,0,1,2/2,4,3605,7.74

@@ -1,0 +1,22 @@
+{
+  "R1": {
+    "A": "solo",
+    "B": "team"
+  },
+  "R2": {
+    "A": "team",
+    "B": "solo"
+  },
+  "R3": {
+    "A": "solo",
+    "B": "team"
+  },
+  "R4": {
+    "A": "solo",
+    "B": "team"
+  },
+  "R5": {
+    "A": "team",
+    "B": "solo"
+  }
+}

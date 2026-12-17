@@ -1,0 +1,11 @@
+id,system,yaml_issues,jobs,actions,pinned_actions,explicit_permissions,all_jobs_timeout,concurrency,cache,security_findings,security_high,cost_findings,est_minutes,drafts,stop_reason,llm_calls,tokens,seconds
+R1,team,0,1,2,2,True,True,True,True,0,0,2,3,2,approved,8,7078,24.3
+R1,solo,1,0,0,0,False,False,False,False,1,0,2,4,1,single call,1,842,2.51
+R2,team,0,1,2,2,True,True,True,True,1,0,2,3,3,max_drafts,9,6764,43.25
+R2,solo,0,1,3,3,True,True,False,False,1,0,2,5,1,single call,1,960,2.52
+R3,team,0,1,1,1,True,True,True,False,2,0,2,5,3,max_drafts,12,9717,27.35
+R3,solo,0,1,2,2,True,True,False,False,1,0,2,2,1,single call,1,877,3.6
+R4,team,0,2,2,2,True,True,True,True,2,0,2,5,3,max_drafts,9,9455,30.63
+R4,solo,1,0,0,0,False,False,False,False,1,0,1,2,1,single call,1,743,6.06
+R5,team,0,1,2,2,True,True,False,False,1,0,2,2,3,max_drafts,12,11582,52.7
+R5,solo,0,1,3,3,True,True,False,True,1,0,2,5,1,single call,1,1042,4.32

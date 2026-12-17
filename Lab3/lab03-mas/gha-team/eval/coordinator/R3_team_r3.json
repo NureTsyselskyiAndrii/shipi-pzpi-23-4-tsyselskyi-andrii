@@ -1,0 +1,148 @@
+{
+  "state": {
+    "drafts": 1,
+    "feedback": "",
+    "format_issues": [],
+    "check_history": [
+      0
+    ],
+    "request": "Щоночі о 03:00 UTC перевіряти вразливості залежностей Node.js-проєкту командою npm audit; також дозволити ручний запуск.",
+    "draft": {
+      "file_name": "npm-audit.yml",
+      "workflow_yaml": "name: Node.js Security Audit\n\non:\n  schedule:\n    - cron: '0 3 * * *'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n      - name: Run npm audit\n        run: npm audit",
+      "design_notes": [
+        "Використано cron-вираз '0 3 * * *' для планування перевірки на 03:00 UTC",
+        "Додано workflow_dispatch для можливості ручного запуску з інтерфейсу GitHub",
+        "Встановлено мінімальні права доступу (contents: read) для GITHUB_TOKEN",
+        "Встановлено timeout-minutes: 10 для запобігання нескінченному виконанню при помилках мережі"
+      ],
+      "assumptions": [
+        "У кореневій директорії проєкту наявний файл package-lock.json",
+        "Проєкт використовує npm як менеджер пакетів",
+        "Дозволено довіряти результатам стандартної команди npm audit"
+      ]
+    },
+    "cost_review": {
+      "estimated_minutes_per_run": 2,
+      "findings": [
+        {
+          "impact": "medium",
+          "issue": "Команда npm audit завантажує актуальні дані про вразливості з реєстру npm щоразу, що споживає час.",
+          "recommendation": "Використовуйте кешування для папки ~/.npm, щоб прискорити виконання через збереження завантажених даних реєстру між запусками."
+        },
+        {
+          "impact": "low",
+          "issue": "Використання ubuntu-latest (Ubuntu 22.04) має довший час ініціалізації середовища, ніж специфічні версії.",
+          "recommendation": "Використовуйте конкретну версію Ubuntu (наприклад, ubuntu-22.04) для стабілізації часу ініціалізації runner-а."
+        },
+        {
+          "impact": "low",
+          "issue": "Відсутність concurrency призводить до того, що кілька ручних запусків можуть виконуватися одночасно, марнуючи хвилини.",
+          "recommendation": "Додайте concurrency із параметром cancel-in-progress: true, щоб автоматично скасовувати попередні запуски при старті нових."
+        }
+      ]
+    },
+    "security_review": {
+      "least_privilege_permissions": true,
+      "findings": [
+        {
+          "category": "supply_chain",
+          "severity": "medium",
+          "issue": "Використання дій (actions/checkout та actions/setup-node) без фіксації їх хеш-суми SHA-256.",
+          "recommendation": "Використовуйте повні хеші версій (наприклад, actions/checkout@v4@sha256:...) для захисту від заміни коду зловмисниками в репозиторіях дій."
+        }
+      ]
+    },
+    "verdict": {
+      "decision": "APPROVE",
+      "comments": [
+        "Додайте кешування для ~/.npm для прискорення виконання та зменшення витрат.",
+        "Зафіксуйте версії дій через SHA-256 хеші для підвищення безпеки ланцюга постачання.",
+        "Додайте налаштування concurrency для автоматичного скасування застарілих запусків.",
+        "Замініть ubuntu-latest на конкретну версію (наприклад, ubuntu-22.04) для стабільності."
+      ]
+    },
+    "stop_reason": "approved",
+    "report": "# Workflow `npm-audit.yml`\n\nЗапит: Щоночі о 03:00 UTC перевіряти вразливості залежностей Node.js-проєкту командою npm audit; також дозволити ручний запуск.\n\n## Workflow\n```yaml\nname: Node.js Security Audit\n\non:\n  schedule:\n    - cron: '0 3 * * *'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n      - name: Run npm audit\n        run: npm audit\n```\n\n## Рішення автора\n- Використано cron-вираз '0 3 * * *' для планування перевірки на 03:00 UTC\n- Додано workflow_dispatch для можливості ручного запуску з інтерфейсу GitHub\n- Встановлено мінімальні права доступу (contents: read) для GITHUB_TOKEN\n- Встановлено timeout-minutes: 10 для запобігання нескінченному виконанню при помилках мережі\n\n## Припущення\n- У кореневій директорії проєкту наявний файл package-lock.json\n- Проєкт використовує npm як менеджер пакетів\n- Дозволено довіряти результатам стандартної команди npm audit\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 2 з 2\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використання дій (actions/checkout та actions/setup-node) без фіксації їх хеш-суми SHA-256. → Використовуйте повні хеші версій (наприклад, actions/checkout@v4@sha256:...) для захисту від заміни коду зловмисниками в репозиторіях дій.\n\n## Вартість (оцінка 2 хв на запуск)\n- **medium**: Команда npm audit завантажує актуальні дані про вразливості з реєстру npm щоразу, що споживає час. → Використовуйте кешування для папки ~/.npm, щоб прискорити виконання через збереження завантажених даних реєстру між запусками.\n- **low**: Використання ubuntu-latest (Ubuntu 22.04) має довший час ініціалізації середовища, ніж специфічні версії. → Використовуйте конкретну версію Ubuntu (наприклад, ubuntu-22.04) для стабілізації часу ініціалізації runner-а.\n- **low**: Відсутність concurrency призводить до того, що кілька ручних запусків можуть виконуватися одночасно, марнуючи хвилини. → Додайте concurrency із параметром cancel-in-progress: true, щоб автоматично скасовувати попередні запуски при старті нових.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved).",
+    "workflow_file": "name: Node.js Security Audit\n\non:\n  schedule:\n    - cron: '0 3 * * *'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n      - name: Run npm audit\n        run: npm audit\n"
+  },
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 1.83,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"npm-audit.yml\",\n  \"workflow_yaml\": \"name: Node.js Security Audit\\n\\non:\\n  schedule:\\n    - cron: '0 3 * * *'\\n  workflow_dispatch:\\n\\npermissions:\\n  contents: read\\n\\njobs:\\n  audit:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 10\\n    steps:\\n      - name: Checkout reposito"
+    },
+    {
+      "t": 1.83,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 4.09,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Команда npm audit завантажує актуальні дані про вразливості з реєстру npm щоразу, що споживає час.\",\n      \"recommendation\": \"Використовуйте кешування для папки ~/.npm, щоб прискорити виконання через "
+    },
+    {
+      "t": 5.77,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання дій (actions/checkout та actions/setup-node) без фіксації їх хеш-суми SHA-256.\",\n      \"recommendation\": \"Використовуйте повні хеші версій (наприк"
+    },
+    {
+      "t": 5.77,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 7.74,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Додайте кешування для ~/.npm для прискорення виконання та зменшення витрат.\",\n    \"Зафіксуйте версії дій через SHA-256 хеші для підвищення безпеки ланцюга постачання.\",\n    \"Додайте налаштування concurrency для автоматичного скасування застарілих запус"
+    },
+    {
+      "t": 7.74,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 7.74,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `npm-audit.yml`\n\nЗапит: Щоночі о 03:00 UTC перевіряти вразливості залежностей Node.js-проєкту командою npm audit; також дозволити ручний запуск.\n\n## Workflow\n```yaml\nname: Node.js Security Audit\n\non:\n  schedule:\n    - cron: '0 3 * * *'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\n"
+    }
+  ],
+  "llm_calls": {
+    "pipeline_writer": 1,
+    "cost_reviewer": 1,
+    "security_reviewer": 1,
+    "devops_lead": 1
+  },
+  "tokens": {
+    "pipeline_writer": 697,
+    "cost_reviewer": 825,
+    "security_reviewer": 667,
+    "devops_lead": 1416
+  },
+  "seconds": 7.74,
+  "final_text": "# Workflow `npm-audit.yml`\n\nЗапит: Щоночі о 03:00 UTC перевіряти вразливості залежностей Node.js-проєкту командою npm audit; також дозволити ручний запуск.\n\n## Workflow\n```yaml\nname: Node.js Security Audit\n\non:\n  schedule:\n    - cron: '0 3 * * *'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\njobs:\n  audit:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n      - name: Run npm audit\n        run: npm audit\n```\n\n## Рішення автора\n- Використано cron-вираз '0 3 * * *' для планування перевірки на 03:00 UTC\n- Додано workflow_dispatch для можливості ручного запуску з інтерфейсу GitHub\n- Встановлено мінімальні права доступу (contents: read) для GITHUB_TOKEN\n- Встановлено timeout-minutes: 10 для запобігання нескінченному виконанню при помилках мережі\n\n## Припущення\n- У кореневій директорії проєкту наявний файл package-lock.json\n- Проєкт використовує npm як менеджер пакетів\n- Дозволено довіряти результатам стандартної команди npm audit\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 2 з 2\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використання дій (actions/checkout та actions/setup-node) без фіксації їх хеш-суми SHA-256. → Використовуйте повні хеші версій (наприклад, actions/checkout@v4@sha256:...) для захисту від заміни коду зловмисниками в репозиторіях дій.\n\n## Вартість (оцінка 2 хв на запуск)\n- **medium**: Команда npm audit завантажує актуальні дані про вразливості з реєстру npm щоразу, що споживає час. → Використовуйте кешування для папки ~/.npm, щоб прискорити виконання через збереження завантажених даних реєстру між запусками.\n- **low**: Використання ubuntu-latest (Ubuntu 22.04) має довший час ініціалізації середовища, ніж специфічні версії. → Використовуйте конкретну версію Ubuntu (наприклад, ubuntu-22.04) для стабілізації часу ініціалізації runner-а.\n- **low**: Відсутність concurrency призводить до того, що кілька ручних запусків можуть виконуватися одночасно, марнуючи хвилини. → Додайте concurrency із параметром cancel-in-progress: true, щоб автоматично скасовувати попередні запуски при старті нових.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved)."
+}

@@ -1,0 +1,142 @@
+{
+  "state": {
+    "drafts": 1,
+    "feedback": "",
+    "format_issues": [],
+    "check_history": [
+      0
+    ],
+    "request": "Після злиття в main розгортати статичний сайт з каталогу docs на GitHub Pages.",
+    "draft": {
+      "file_name": "deploy-pages.yml",
+      "workflow_yaml": "name: Deploy static site to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Pages\n        uses: actions/configure-pages@v5\n      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3\n        with:\n          path: 'docs'\n      - name: Deploy to GitHub Pages\n        uses: actions/deploy-pages@v4",
+      "design_notes": [
+        "Тригер налаштовано на push у гілку main",
+        "Використано офіційні екшнси з фіксованими версіями",
+        "Встановлено мінімальні права доступу для GITHUB_TOKEN",
+        "Робочий процес обмежується 10 хвилинами для безпеки"
+      ],
+      "assumptions": [
+        "Контент сайту знаходиться безпосередньо у папці docs у корені репозиторію",
+        "GitHub Pages у налаштуваннях репозиторію активовано для роботи з GitHub Actions",
+        "Файли у папці docs є готовими до публікації HTML/CSS/JS активами"
+      ]
+    },
+    "cost_review": {
+      "estimated_minutes_per_run": 2,
+      "findings": [
+        {
+          "impact": "low",
+          "issue": "Відсутність налаштування concurrency для поточних запусків.",
+          "recommendation": "Додати concurrency: group: pages, cancel-in-progress: true, щоб автоматично скасовувати попередні запуски, якщо відбувся новий push у main."
+        },
+        {
+          "impact": "low",
+          "issue": "Робочий процес запускається при будь-яких змінах у репозиторії, навіть якщо вони не стосуються папки docs.",
+          "recommendation": "Використовувати path filters у блоці on.push.paths, щоб запускати job тільки при зміні файлів у каталозі docs."
+        }
+      ]
+    },
+    "security_review": {
+      "least_privilege_permissions": true,
+      "findings": [
+        {
+          "category": "supply_chain",
+          "severity": "medium",
+          "issue": "Використання тегів (v4, v5) замість фіксованих SHA хешів для сторонніх дій.",
+          "recommendation": "Використовуйте повні SHA-1 хеші для комітів у назвах дій (наприклад, actions/checkout@1d96c7f2...) для захисту від підміни коду в репозиторіях дій."
+        }
+      ]
+    },
+    "verdict": {
+      "decision": "APPROVE",
+      "comments": [
+        "Додайте concurrency налаштування для автоматичного скасування попередніх запусків.",
+        "Використовуйте path filters у блоці on.push для обмеження запуску лише при змінах у папці docs.",
+        "Врахуйте використання SHA-хешів замість тегів для підвищення безпеки ланцюга постачання."
+      ]
+    },
+    "stop_reason": "approved",
+    "report": "# Workflow `deploy-pages.yml`\n\nЗапит: Після злиття в main розгортати статичний сайт з каталогу docs на GitHub Pages.\n\n## Workflow\n```yaml\nname: Deploy static site to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Pages\n        uses: actions/configure-pages@v5\n      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3\n        with:\n          path: 'docs'\n      - name: Deploy to GitHub Pages\n        uses: actions/deploy-pages@v4\n```\n\n## Рішення автора\n- Тригер налаштовано на push у гілку main\n- Використано офіційні екшнси з фіксованими версіями\n- Встановлено мінімальні права доступу для GITHUB_TOKEN\n- Робочий процес обмежується 10 хвилинами для безпеки\n\n## Припущення\n- Контент сайту знаходиться безпосередньо у папці docs у корені репозиторію\n- GitHub Pages у налаштуваннях репозиторію активовано для роботи з GitHub Actions\n- Файли у папці docs є готовими до публікації HTML/CSS/JS активами\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використання тегів (v4, v5) замість фіксованих SHA хешів для сторонніх дій. → Використовуйте повні SHA-1 хеші для комітів у назвах дій (наприклад, actions/checkout@1d96c7f2...) для захисту від підміни коду в репозиторіях дій.\n\n## Вартість (оцінка 2 хв на запуск)\n- **low**: Відсутність налаштування concurrency для поточних запусків. → Додати concurrency: group: pages, cancel-in-progress: true, щоб автоматично скасовувати попередні запуски, якщо відбувся новий push у main.\n- **low**: Робочий процес запускається при будь-яких змінах у репозиторії, навіть якщо вони не стосуються папки docs. → Використовувати path filters у блоці on.push.paths, щоб запускати job тільки при зміні файлів у каталозі docs.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved).",
+    "workflow_file": "name: Deploy static site to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Pages\n        uses: actions/configure-pages@v5\n      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3\n        with:\n          path: 'docs'\n      - name: Deploy to GitHub Pages\n        uses: actions/deploy-pages@v4\n"
+  },
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 1.75,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"deploy-pages.yml\",\n  \"workflow_yaml\": \"name: Deploy static site to GitHub Pages\\n\\non:\\n  push:\\n    branches:\\n      - main\\n\\npermissions:\\n  contents: read\\n  pages: write\\n  id-token: write\\n\\njobs:\\n  deploy:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 10\\n    steps:\\n  "
+    },
+    {
+      "t": 1.75,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 3.06,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"low\",\n      \"issue\": \"Відсутність налаштування concurrency для поточних запусків.\",\n      \"recommendation\": \"Додати concurrency: group: pages, cancel-in-progress: true, щоб автоматично скасовувати попередні запуски, якщо відб"
+    },
+    {
+      "t": 3.44,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання тегів (v4, v5) замість фіксованих SHA хешів для сторонніх дій.\",\n      \"recommendation\": \"Використовуйте повні SHA-1 хеші для комітів у назвах дій"
+    },
+    {
+      "t": 3.44,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 7.47,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Додайте concurrency налаштування для автоматичного скасування попередніх запусків.\",\n    \"Використовуйте path filters у блоці on.push для обмеження запуску лише при змінах у папці docs.\",\n    \"Врахуйте використання SHA-хешів замість тегів для підвищенн"
+    },
+    {
+      "t": 7.47,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 7.47,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `deploy-pages.yml`\n\nЗапит: Після злиття в main розгортати статичний сайт з каталогу docs на GitHub Pages.\n\n## Workflow\n```yaml\nname: Deploy static site to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n"
+    }
+  ],
+  "llm_calls": {
+    "pipeline_writer": 1,
+    "cost_reviewer": 1,
+    "security_reviewer": 1,
+    "devops_lead": 1
+  },
+  "tokens": {
+    "pipeline_writer": 670,
+    "cost_reviewer": 707,
+    "security_reviewer": 661,
+    "devops_lead": 1179
+  },
+  "seconds": 7.47,
+  "final_text": "# Workflow `deploy-pages.yml`\n\nЗапит: Після злиття в main розгортати статичний сайт з каталогу docs на GitHub Pages.\n\n## Workflow\n```yaml\nname: Deploy static site to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Pages\n        uses: actions/configure-pages@v5\n      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3\n        with:\n          path: 'docs'\n      - name: Deploy to GitHub Pages\n        uses: actions/deploy-pages@v4\n```\n\n## Рішення автора\n- Тригер налаштовано на push у гілку main\n- Використано офіційні екшнси з фіксованими версіями\n- Встановлено мінімальні права доступу для GITHUB_TOKEN\n- Робочий процес обмежується 10 хвилинами для безпеки\n\n## Припущення\n- Контент сайту знаходиться безпосередньо у папці docs у корені репозиторію\n- GitHub Pages у налаштуваннях репозиторію активовано для роботи з GitHub Actions\n- Файли у папці docs є готовими до публікації HTML/CSS/JS активами\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використання тегів (v4, v5) замість фіксованих SHA хешів для сторонніх дій. → Використовуйте повні SHA-1 хеші для комітів у назвах дій (наприклад, actions/checkout@1d96c7f2...) для захисту від підміни коду в репозиторіях дій.\n\n## Вартість (оцінка 2 хв на запуск)\n- **low**: Відсутність налаштування concurrency для поточних запусків. → Додати concurrency: group: pages, cancel-in-progress: true, щоб автоматично скасовувати попередні запуски, якщо відбувся новий push у main.\n- **low**: Робочий процес запускається при будь-яких змінах у репозиторії, навіть якщо вони не стосуються папки docs. → Використовувати path filters у блоці on.push.paths, щоб запускати job тільки при зміні файлів у каталозі docs.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved)."
+}

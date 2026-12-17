@@ -1,0 +1,134 @@
+{
+  "state": {
+    "drafts": 1,
+    "feedback": "",
+    "format_issues": [],
+    "check_history": [
+      0
+    ],
+    "request": "Після створення тегу виду v* зібрати Docker-образ застосунку і опублікувати його в GitHub Container Registry.",
+    "draft": {
+      "file_name": "publish-docker.yml",
+      "workflow_yaml": "name: Build and Publish Docker Image\non:\n  push:\n    tags:\n      - 'v*'\npermissions:\n  contents: read\n  packages: write\njobs:\n  build-and-push:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Log in to GitHub Container Registry\n        uses: docker/login-action@v3.3.0\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Extract metadata\n        id: meta\n        uses: docker/metadata-action@v5.5.1\n        with:\n          images: ghcr.io/${{ github.repository }}\n      - name: Build and push Docker image\n        uses: docker/build-push-action@v6.7.0\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          labels: ${{ steps.meta.outputs.labels }}",
+      "design_notes": [
+        "Використано тригер push для тегів за шаблоном v*.",
+        "Налаштовано мінімальні права доступу для GITHUB_TOKEN відповідно до принципу найменших привілеїв.",
+        "Використано офіційні Docker-дії з фіксованими версіями для безпеки та стабільності.",
+        "Встановлено ліміт часу виконання (timeout-minutes) для оптимізації витрат ресурсів."
+      ],
+      "assumptions": [
+        "У кореневій директорії проєкту присутній Dockerfile.",
+        "Для публікації в GHCR використовуються стандартні налаштування доступу GITHUB_TOKEN.",
+        "Проєкт не потребує спеціальних секретів для процесу збірки, окрім стандартного токена."
+      ]
+    },
+    "security_review": {
+      "least_privilege_permissions": true,
+      "findings": []
+    },
+    "cost_review": {
+      "estimated_minutes_per_run": 5,
+      "findings": [
+        {
+          "impact": "medium",
+          "issue": "Відсутнє кешування шарів Docker-образу (build layers caching), що змушує щоразу виконувати всі інструкції Dockerfile з нуля.",
+          "recommendation": "Використовуйте 'cache-from' та 'cache-to' у 'docker/build-push-action' з бекендом 'type=gha', щоб повторно використовувати раніше збудовані шари."
+        },
+        {
+          "impact": "low",
+          "issue": "Відсутнє налаштування паралельного виконання запусків (concurrency), що може призвести до накопичення черги при частих пушах тегів.",
+          "recommendation": "Додайте 'concurrency' на рівні Workflow з 'cancel-in-progress: true', щоб автоматично скасовувати старі збірки для того самого тегу."
+        }
+      ]
+    },
+    "verdict": {
+      "decision": "APPROVE",
+      "comments": [
+        "Додайте кешування шарів Docker через параметр 'cache-from: type=gha' та 'cache-to: type=gha,mode=max' у кроці 'Build and push Docker image' для оптимізації часу збірки.",
+        "Додайте блок 'concurrency' на рівні Workflow з 'group: ${{ github.workflow }}-${{ github.ref }}' та 'cancel-in-progress: true' для запобігання непотрібному використанню ресурсів при повторних пушах."
+      ]
+    },
+    "stop_reason": "approved",
+    "report": "# Workflow `publish-docker.yml`\n\nЗапит: Після створення тегу виду v* зібрати Docker-образ застосунку і опублікувати його в GitHub Container Registry.\n\n## Workflow\n```yaml\nname: Build and Publish Docker Image\non:\n  push:\n    tags:\n      - 'v*'\npermissions:\n  contents: read\n  packages: write\njobs:\n  build-and-push:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Log in to GitHub Container Registry\n        uses: docker/login-action@v3.3.0\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Extract metadata\n        id: meta\n        uses: docker/metadata-action@v5.5.1\n        with:\n          images: ghcr.io/${{ github.repository }}\n      - name: Build and push Docker image\n        uses: docker/build-push-action@v6.7.0\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          labels: ${{ steps.meta.outputs.labels }}\n```\n\n## Рішення автора\n- Використано тригер push для тегів за шаблоном v*.\n- Налаштовано мінімальні права доступу для GITHUB_TOKEN відповідно до принципу найменших привілеїв.\n- Використано офіційні Docker-дії з фіксованими версіями для безпеки та стабільності.\n- Встановлено ліміт часу виконання (timeout-minutes) для оптимізації витрат ресурсів.\n\n## Припущення\n- У кореневій директорії проєкту присутній Dockerfile.\n- Для публікації в GHCR використовуються стандартні налаштування доступу GITHUB_TOKEN.\n- Проєкт не потребує спеціальних секретів для процесу збірки, окрім стандартного токена.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n\n## Вартість (оцінка 5 хв на запуск)\n- **medium**: Відсутнє кешування шарів Docker-образу (build layers caching), що змушує щоразу виконувати всі інструкції Dockerfile з нуля. → Використовуйте 'cache-from' та 'cache-to' у 'docker/build-push-action' з бекендом 'type=gha', щоб повторно використовувати раніше збудовані шари.\n- **low**: Відсутнє налаштування паралельного виконання запусків (concurrency), що може призвести до накопичення черги при частих пушах тегів. → Додайте 'concurrency' на рівні Workflow з 'cancel-in-progress: true', щоб автоматично скасовувати старі збірки для того самого тегу.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved).",
+    "workflow_file": "name: Build and Publish Docker Image\non:\n  push:\n    tags:\n      - 'v*'\npermissions:\n  contents: read\n  packages: write\njobs:\n  build-and-push:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Log in to GitHub Container Registry\n        uses: docker/login-action@v3.3.0\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Extract metadata\n        id: meta\n        uses: docker/metadata-action@v5.5.1\n        with:\n          images: ghcr.io/${{ github.repository }}\n      - name: Build and push Docker image\n        uses: docker/build-push-action@v6.7.0\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          labels: ${{ steps.meta.outputs.labels }}\n"
+  },
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 2.95,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"publish-docker.yml\",\n  \"workflow_yaml\": \"name: Build and Publish Docker Image\\non:\\n  push:\\n    tags:\\n      - 'v*'\\npermissions:\\n  contents: read\\n  packages: write\\njobs:\\n  build-and-push:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 20\\n    steps:\\n      - name: Checkout"
+    },
+    {
+      "t": 2.96,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 5.22,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": []\n}"
+    },
+    {
+      "t": 6.63,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутнє кешування шарів Docker-образу (build layers caching), що змушує щоразу виконувати всі інструкції Dockerfile з нуля.\",\n      \"recommendation\": \"Використовуйте 'cache-from' та 'cache-to' у 'doc"
+    },
+    {
+      "t": 6.64,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 8.67,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Додайте кешування шарів Docker через параметр 'cache-from: type=gha' та 'cache-to: type=gha,mode=max' у кроці 'Build and push Docker image' для оптимізації часу збірки.\",\n    \"Додайте блок 'concurrency' на рівні Workflow з 'group: ${{ github.workflow }"
+    },
+    {
+      "t": 8.67,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 8.67,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `publish-docker.yml`\n\nЗапит: Після створення тегу виду v* зібрати Docker-образ застосунку і опублікувати його в GitHub Container Registry.\n\n## Workflow\n```yaml\nname: Build and Publish Docker Image\non:\n  push:\n    tags:\n      - 'v*'\npermissions:\n  contents: read\n  packages: write\njobs:\n  b"
+    }
+  ],
+  "llm_calls": {
+    "pipeline_writer": 1,
+    "security_reviewer": 1,
+    "cost_reviewer": 1,
+    "devops_lead": 1
+  },
+  "tokens": {
+    "pipeline_writer": 801,
+    "security_reviewer": 665,
+    "cost_reviewer": 879,
+    "devops_lead": 1229
+  },
+  "seconds": 8.67,
+  "final_text": "# Workflow `publish-docker.yml`\n\nЗапит: Після створення тегу виду v* зібрати Docker-образ застосунку і опублікувати його в GitHub Container Registry.\n\n## Workflow\n```yaml\nname: Build and Publish Docker Image\non:\n  push:\n    tags:\n      - 'v*'\npermissions:\n  contents: read\n  packages: write\njobs:\n  build-and-push:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Log in to GitHub Container Registry\n        uses: docker/login-action@v3.3.0\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Extract metadata\n        id: meta\n        uses: docker/metadata-action@v5.5.1\n        with:\n          images: ghcr.io/${{ github.repository }}\n      - name: Build and push Docker image\n        uses: docker/build-push-action@v6.7.0\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          labels: ${{ steps.meta.outputs.labels }}\n```\n\n## Рішення автора\n- Використано тригер push для тегів за шаблоном v*.\n- Налаштовано мінімальні права доступу для GITHUB_TOKEN відповідно до принципу найменших привілеїв.\n- Використано офіційні Docker-дії з фіксованими версіями для безпеки та стабільності.\n- Встановлено ліміт часу виконання (timeout-minutes) для оптимізації витрат ресурсів.\n\n## Припущення\n- У кореневій директорії проєкту присутній Dockerfile.\n- Для публікації в GHCR використовуються стандартні налаштування доступу GITHUB_TOKEN.\n- Проєкт не потребує спеціальних секретів для процесу збірки, окрім стандартного токена.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n\n## Вартість (оцінка 5 хв на запуск)\n- **medium**: Відсутнє кешування шарів Docker-образу (build layers caching), що змушує щоразу виконувати всі інструкції Dockerfile з нуля. → Використовуйте 'cache-from' та 'cache-to' у 'docker/build-push-action' з бекендом 'type=gha', щоб повторно використовувати раніше збудовані шари.\n- **low**: Відсутнє налаштування паралельного виконання запусків (concurrency), що може призвести до накопичення черги при частих пушах тегів. → Додайте 'concurrency' на рівні Workflow з 'cancel-in-progress: true', щоб автоматично скасовувати старі збірки для того самого тегу.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved)."
+}

@@ -1,0 +1,63 @@
+{
+  "state": {
+    "solo": {
+      "draft": {
+        "file_name": "dotnet-ci.yml",
+        "workflow_yaml": "name: .NET CI\non:\n  push:\n    paths: ['src/**']\n  pull_request:\n    paths: ['src/**']\npermissions:\n  contents: read\njobs:\n  build-and-test:\n    runs-on: ubuntu-22.04\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@b4ffde65f46336ab88853be3078a63a038f8364c\n      - name: Setup .NET\n        uses: actions/setup-dotnet@4d6c8fcf3c861d54580327f32994c96576882250\n        with:\n          dotnet-version: 8.0.x\n      - name: Restore dependencies\n        uses: actions/cache@13aa2343c6c98695f87747e43372c0ca582103f5\n        with:\n          path: ~/.nuget/packages\n          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}\n      - name: Lint\n        run: dotnet format --verify-no-changes\n      - name: Test\n        run: dotnet test --no-restore --configuration Release",
+        "design_notes": [
+          "Використано paths filter для оптимізації запуску лише при змінах у src/",
+          "Використано кешування NuGet пакетів через actions/cache",
+          "Впроваджено least-privilege permission (тільки read)",
+          "Всі дії закріплені за конкретними комітами для безпеки"
+        ],
+        "assumptions": [
+          "Репозиторій містить файли проектів .NET у підкаталогах src/",
+          "Використовується lock-файл для стабільного кешування пакетів",
+          "Розмір проекту не перевищує ліміти кешу GitHub Actions"
+        ]
+      },
+      "security_review": {
+        "least_privilege_permissions": true,
+        "findings": [
+          {
+            "category": "supply_chain",
+            "severity": "low",
+            "issue": "Використання дій сторонніх розробників",
+            "recommendation": "Періодично оновлювати хеш-теги (SHA) дій для отримання виправлень безпеки."
+          }
+        ]
+      },
+      "cost_review": {
+        "estimated_minutes_per_run": 5,
+        "findings": [
+          {
+            "impact": "high",
+            "issue": "Завантаження пакетів з нуля при кожному запуску",
+            "recommendation": "Використовувати стабільний ключ для кешу та налаштувати робочий процес так, щоб кеш оновлювався рідше."
+          },
+          {
+            "impact": "medium",
+            "issue": "Відсутність паралелізації тестів",
+            "recommendation": "Якщо проект великий, розділити тести на кілька паралельних джобів."
+          }
+        ]
+      }
+    }
+  },
+  "trace": [
+    {
+      "t": 4.32,
+      "author": "solo",
+      "node": "solo@1",
+      "route": null,
+      "text": "{\n  \"draft\": {\n    \"file_name\": \"dotnet-ci.yml\",\n    \"workflow_yaml\": \"name: .NET CI\\non:\\n  push:\\n    paths: ['src/**']\\n  pull_request:\\n    paths: ['src/**']\\npermissions:\\n  contents: read\\njobs:\\n  build-and-test:\\n    runs-on: ubuntu-22.04\\n    timeout-minutes: 10\\n    steps:\\n      - name: C"
+    }
+  ],
+  "llm_calls": {
+    "solo": 1
+  },
+  "tokens": {
+    "solo": 1042
+  },
+  "seconds": 4.32
+}

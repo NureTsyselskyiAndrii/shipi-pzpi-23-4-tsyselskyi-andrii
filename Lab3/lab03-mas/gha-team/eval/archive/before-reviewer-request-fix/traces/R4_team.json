@@ -1,0 +1,234 @@
+{
+  "state": {
+    "drafts": 3,
+    "feedback": "Оновіть дію actions/deploy-pages на використання повного SHA-хеша замість тегу для забезпечення безпеки ланцюга постачання.; Додайте параметри timeout-minutes до окремих критичних кроків (наприклад, для кроку Upload artifact), щоб мінімізувати час виконання у випадку зависання.",
+    "format_issues": [],
+    "check_history": [
+      0,
+      0,
+      0
+    ],
+    "request": "Після злиття в main розгортати статичний сайт з каталогу docs на GitHub Pages.",
+    "draft": {
+      "file_name": "deploy-docs.yml",
+      "workflow_yaml": "name: Deploy Docs to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4.1.7\n\n      - name: Setup Pages\n        uses: actions/configure-pages@v5.0.0\n\n      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3.0.1\n        with:\n          path: 'docs/'\n        timeout-minutes: 5\n\n      - name: Deploy to GitHub Pages\n        uses: actions/deploy-pages@d6db90164ac5ed8602b658d57891893d56d56d49\n        timeout-minutes: 5",
+      "design_notes": [
+        "Використано тригер push для гілки main.",
+        "Налаштовано мінімальні права доступу для GITHUB_TOKEN.",
+        "Крок розгортання використовує фіксований SHA-хеш для безпеки.",
+        "Встановлено timeout-minutes для завдання та критичних кроків."
+      ],
+      "assumptions": [
+        "Статичні файли сайту знаходяться у директорії /docs.",
+        "Репозиторій налаштований для використання GitHub Pages через Actions.",
+        "Процес розгортання не потребує додаткових кроків збірки."
+      ]
+    },
+    "security_review": {
+      "least_privilege_permissions": true,
+      "findings": []
+    },
+    "cost_review": {
+      "estimated_minutes_per_run": 2,
+      "findings": [
+        {
+          "impact": "low",
+          "issue": "Відсутній параметр concurrency для скасування старих запусків при частих push.",
+          "recommendation": "Додайте concurrency: group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true, щоб уникнути черги та зайвих витрат при частих оновленнях."
+        },
+        {
+          "impact": "low",
+          "issue": "Workflow запускається при будь-яких змінах у репозиторії, навіть якщо вони не стосуються директорії docs.",
+          "recommendation": "Використовуйте path filters у розділі push, щоб workflow запускався тільки при змінах у папці docs/."
+        }
+      ]
+    },
+    "verdict": {
+      "decision": "REVISE",
+      "comments": [
+        "Додайте параметр concurrency з cancel-in-progress: true, щоб скасовувати застарілі запуски при нових push.",
+        "Налаштуйте path filters у розділі on.push.paths, щоб workflow запускався лише при змінах у папці docs/."
+      ]
+    },
+    "stop_reason": "max_drafts",
+    "report": "# Workflow `deploy-docs.yml`\n\nЗапит: Після злиття в main розгортати статичний сайт з каталогу docs на GitHub Pages.\n\n## Workflow\n```yaml\nname: Deploy Docs to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4.1.7\n\n      - name: Setup Pages\n        uses: actions/configure-pages@v5.0.0\n\n      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3.0.1\n        with:\n          path: 'docs/'\n        timeout-minutes: 5\n\n      - name: Deploy to GitHub Pages\n        uses: actions/deploy-pages@d6db90164ac5ed8602b658d57891893d56d56d49\n        timeout-minutes: 5\n```\n\n## Рішення автора\n- Використано тригер push для гілки main.\n- Налаштовано мінімальні права доступу для GITHUB_TOKEN.\n- Крок розгортання використовує фіксований SHA-хеш для безпеки.\n- Встановлено timeout-minutes для завдання та критичних кроків.\n\n## Припущення\n- Статичні файли сайту знаходяться у директорії /docs.\n- Репозиторій налаштований для використання GitHub Pages через Actions.\n- Процес розгортання не потребує додаткових кроків збірки.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n\n## Вартість (оцінка 2 хв на запуск)\n- **low**: Відсутній параметр concurrency для скасування старих запусків при частих push. → Додайте concurrency: group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true, щоб уникнути черги та зайвих витрат при частих оновленнях.\n- **low**: Workflow запускається при будь-яких змінах у репозиторії, навіть якщо вони не стосуються директорії docs. → Використовуйте path filters у розділі push, щоб workflow запускався тільки при змінах у папці docs/.\n\n## Рішення\nREVISE після 3 чернеток (причина зупинки: max_drafts).\n\nНевиконані зауваження:\n- Додайте параметр concurrency з cancel-in-progress: true, щоб скасовувати застарілі запуски при нових push.\n- Налаштуйте path filters у розділі on.push.paths, щоб workflow запускався лише при змінах у папці docs/.",
+    "workflow_file": "name: Deploy Docs to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4.1.7\n\n      - name: Setup Pages\n        uses: actions/configure-pages@v5.0.0\n\n      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3.0.1\n        with:\n          path: 'docs/'\n        timeout-minutes: 5\n\n      - name: Deploy to GitHub Pages\n        uses: actions/deploy-pages@d6db90164ac5ed8602b658d57891893d56d56d49\n        timeout-minutes: 5\n"
+  },
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 2.02,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"deploy.yml\",\n  \"workflow_yaml\": \"name: Deploy to GitHub Pages\\n\\non:\\n  push:\\n    branches:\\n      - main\\n\\npermissions:\\n  contents: read\\n  pages: write\\n  id-token: write\\n\\njobs:\\n  deploy:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 10\\n    steps:\\n      - name: Checko"
+    },
+    {
+      "t": 2.02,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 3.7,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Actions uses floating tags (v4, v5, v3) instead of immutable commit hashes.\",\n      \"recommendation\": \"Pin actions to specific SHA hashes (e.g., actions/checko"
+    },
+    {
+      "t": 6.97,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"low\",\n      \"issue\": \"Відсутність concurrency у конфігурації робочого процесу дозволяє запускати кілька паралельних деплоїв при частих пушах.\",\n      \"recommendation\": \"Додайте 'concurrency: group: ${{ github.workflow }}-${{ "
+    },
+    {
+      "t": 6.97,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 7.93,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Додайте 'concurrency' у конфігурацію для скасування застарілих запусків при частих пушах.\",\n    \"Використовуйте 'on.push.paths' з фільтром на 'docs/**', щоб уникнути непотрібних запусків робочого процесу.\",\n    \"Закріпіть версії дій (actions) за допомог"
+    },
+    {
+      "t": 7.93,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 10.04,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"deploy-docs.yml\",\n  \"workflow_yaml\": \"name: Deploy Docs to GitHub Pages\\n\\non:\\n  push:\\n    branches:\\n      - main\\n    paths:\\n      - 'docs/**'\\n\\nconcurrency:\\n  group: pages\\n  cancel-in-progress: true\\n\\npermissions:\\n  contents: read\\n  pages: write\\n  id-token: write\\n\\njo"
+    },
+    {
+      "t": 10.05,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 11.85,
+      "author": "security_reviewer",
+      "node": "security_reviewer@2",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Дія actions/deploy-pages використовує тег замість закріплення повним SHA-хешем.\",\n      \"recommendation\": \"Змініть actions/deploy-pages@de2f82c0b40552697d216f4"
+    },
+    {
+      "t": 12.56,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@2",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"low\",\n      \"issue\": \"Відсутнє кешування залежностей, хоча для даного робочого процесу воно не є критичним, оскільки збірка відсутня.\",\n      \"recommendation\": \"Якщо у майбутньому буде додано етап генерації сайту (наприклад, "
+    },
+    {
+      "t": 12.56,
+      "author": "gha_team",
+      "node": "reviews@2",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 13.39,
+      "author": "devops_lead",
+      "node": "devops_lead@2",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Оновіть дію actions/deploy-pages на використання повного SHA-хеша замість тегу для забезпечення безпеки ланцюга постачання.\",\n    \"Додайте параметри timeout-minutes до окремих критичних кроків (наприклад, для кроку Upload artifact), щоб мінімізувати час"
+    },
+    {
+      "t": 13.39,
+      "author": "gha_team",
+      "node": "gate@2",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 16.67,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@3",
+      "route": null,
+      "text": "{\n  \"file_name\": \"deploy-docs.yml\",\n  \"workflow_yaml\": \"name: Deploy Docs to GitHub Pages\\n\\non:\\n  push:\\n    branches:\\n      - main\\n\\npermissions:\\n  contents: read\\n  pages: write\\n  id-token: write\\n\\njobs:\\n  deploy:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 10\\n    steps:\\n      - na"
+    },
+    {
+      "t": 16.67,
+      "author": "gha_team",
+      "node": "yaml_check@3",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 17.27,
+      "author": "security_reviewer",
+      "node": "security_reviewer@3",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": []\n}"
+    },
+    {
+      "t": 17.93,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@3",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"low\",\n      \"issue\": \"Відсутній параметр concurrency для скасування старих запусків при частих push.\",\n      \"recommendation\": \"Додайте concurrency: group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true, щ"
+    },
+    {
+      "t": 17.93,
+      "author": "gha_team",
+      "node": "reviews@3",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 20.98,
+      "author": "devops_lead",
+      "node": "devops_lead@3",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Додайте параметр concurrency з cancel-in-progress: true, щоб скасовувати застарілі запуски при нових push.\",\n    \"Налаштуйте path filters у розділі on.push.paths, щоб workflow запускався лише при змінах у папці docs/.\"\n  ]\n}"
+    },
+    {
+      "t": 20.98,
+      "author": "gha_team",
+      "node": "gate@3",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 20.98,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `deploy-docs.yml`\n\nЗапит: Після злиття в main розгортати статичний сайт з каталогу docs на GitHub Pages.\n\n## Workflow\n```yaml\nname: Deploy Docs to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs"
+    }
+  ],
+  "llm_calls": {
+    "pipeline_writer": 3,
+    "security_reviewer": 3,
+    "cost_reviewer": 3,
+    "devops_lead": 3
+  },
+  "tokens": {
+    "pipeline_writer": 2501,
+    "security_reviewer": 2026,
+    "cost_reviewer": 2252,
+    "devops_lead": 3515
+  },
+  "seconds": 20.98,
+  "final_text": "# Workflow `deploy-docs.yml`\n\nЗапит: Після злиття в main розгортати статичний сайт з каталогу docs на GitHub Pages.\n\n## Workflow\n```yaml\nname: Deploy Docs to GitHub Pages\n\non:\n  push:\n    branches:\n      - main\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4.1.7\n\n      - name: Setup Pages\n        uses: actions/configure-pages@v5.0.0\n\n      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3.0.1\n        with:\n          path: 'docs/'\n        timeout-minutes: 5\n\n      - name: Deploy to GitHub Pages\n        uses: actions/deploy-pages@d6db90164ac5ed8602b658d57891893d56d56d49\n        timeout-minutes: 5\n```\n\n## Рішення автора\n- Використано тригер push для гілки main.\n- Налаштовано мінімальні права доступу для GITHUB_TOKEN.\n- Крок розгортання використовує фіксований SHA-хеш для безпеки.\n- Встановлено timeout-minutes для завдання та критичних кроків.\n\n## Припущення\n- Статичні файли сайту знаходяться у директорії /docs.\n- Репозиторій налаштований для використання GitHub Pages через Actions.\n- Процес розгортання не потребує додаткових кроків збірки.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n\n## Вартість (оцінка 2 хв на запуск)\n- **low**: Відсутній параметр concurrency для скасування старих запусків при частих push. → Додайте concurrency: group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true, щоб уникнути черги та зайвих витрат при частих оновленнях.\n- **low**: Workflow запускається при будь-яких змінах у репозиторії, навіть якщо вони не стосуються директорії docs. → Використовуйте path filters у розділі push, щоб workflow запускався тільки при змінах у папці docs/.\n\n## Рішення\nREVISE після 3 чернеток (причина зупинки: max_drafts).\n\nНевиконані зауваження:\n- Додайте параметр concurrency з cancel-in-progress: true, щоб скасовувати застарілі запуски при нових push.\n- Налаштуйте path filters у розділі on.push.paths, щоб workflow запускався лише при змінах у папці docs/."
+}
