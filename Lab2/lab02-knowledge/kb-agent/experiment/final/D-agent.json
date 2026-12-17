@@ -1,0 +1,120 @@
+{
+  "goal": "Чим Terragrunt кращий за робочі простори Terraform?",
+  "mode": "agent",
+  "model": "gemini-3.1-flash-lite",
+  "stop_reason": "finish",
+  "steps": 6,
+  "llm_calls": 6,
+  "actions": 3,
+  "embedding_calls": 3,
+  "seconds": 5.68,
+  "final_answer": "Інформація про Terragrunt у базі знань відсутня, тому порівняти його з робочими просторами Terraform неможливо. Робочі простори Terraform, згідно з нотаткою [[Робочі простори Terraform#Чому робочі простори не ізолюють prod]], підходять лише для тимчасових середовищ, оскільки не забезпечують ізоляцію прав доступу чи бекендів, що робить їх непридатними для продуктивних середовищ. Для постійних середовищ (dev, staging, prod) рекомендується використовувати окремі каталоги з власними бекендами [[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]].",
+  "trace": [
+    {
+      "step": 1,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "Terragrunt переваги Terraform workspaces"
+      },
+      "decision_summary": "Пошук інформації про порівняння Terragrunt та робочих просторів Terraform для визначення їхніх відмінностей.",
+      "observation": "<fragment source=\"[[Робочі простори Terraform#Для чого підходять робочі простори]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.266\">\nРобочі простори підходять для тимчасових копій інфраструктури, наприклад щоб перевірити зміни з гілки й потім усе видалити. Код і завантажені провайдери спільні, тому нову копію отримують швидко.\n\nПростір `default` існує завжди, видалити його не можна. Нові створює `terraform workspace new`, а перемикає `terraform workspace select`. Назва доступна в коді як `terraform.workspace`.\n</fragment>\n<fragment source=\"[[Робочі простори Terraform#Чому робочі простори не ізолюють prod]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.283\">\nРобочі простори не ізолюють prod, бо всі вони використовують один бекенд і ті самі облікові дані. Хто може змінити dev, той може змінити і prod. Документація Terraform прямо каже не застосовувати їх там, де потрібні окремі права доступу.\n\nЄ і людський ризик: активний простір не видно в коді, тож легко виконати `apply` не там.\n\nДля постійних середовищ краще окремі каталоги: Середовища dev, staging і prod. Що саме розділяє простір, пояснює нотатка Стан Terraform.\n</fragment>\n<fragment source=\"[[Робочі простори Terraform#Робочі простори Terraform]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.287\">\nРобочий простір (workspace) – це окремий екземпляр стану для тієї самої конфігурації в тому самому каталозі та бекенді.\n</fragment>\n<fragment source=\"[[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]]\" path=\"Terraform/Середовища dev, staging і prod.md\" distance=\"0.324\">\nДля кожного середовища створюють окремий каталог з власним бекендом, а спільний код тримають у модулях:\n\n```\nmodules/\n  network/\n  app/\n  database/\nenvironments/\n  dev/       main.tf  backend.tf  terraform.tfvars\n  staging/   main.tf  backend.tf  terraform.tfvars\n  prod/      main.tf  backend.tf  terraform.tfvars\n```\n\nКореневий модуль середовища короткий: налаштування бекенду і кілька викликів модулів із різними аргументами. Саме такий підхід документація Terraform радить замість робочих просторів, коли середовищам потрібні окремі права.\n</fragment>",
+      "seconds": 0.92,
+      "llm_calls": 1,
+      "usage": {
+        "prompt_tokens": 600,
+        "output_tokens": 72,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 2,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "Terragrunt переваги"
+      },
+      "decision_summary": "Потрібно знайти інформацію про Terragrunt, щоб порівняти його з робочими просторами Terraform.",
+      "observation": "<fragment source=\"[[Композиція модулів#Чому дерево модулів роблять пласким]]\" path=\"Terraform/Композиція модулів.md\" distance=\"0.327\">\nДерево модулів роблять пласким, щоб залежності було видно в одному місці. HashiCorp радить один рівень дочірніх модулів: кореневий модуль викликає кожен з них і передає результати одного на вхід іншого.\n\n```hcl\nmodule \"database\" {\n  source     = \"../../modules/database\"\n  subnet_ids = module.network.private_subnet_ids\n}\n```\n\nЯкщо модуль сам викликає інші модулі на кілька рівнів углиб, його важко перевикористати й змінити.\n</fragment>\n<fragment source=\"[[Цикл роботи Terraform#Цикл роботи Terraform]]\" path=\"Terraform/Цикл роботи Terraform.md\" distance=\"0.335\">\nTerraform описує інфраструктуру в текстових файлах і приводить хмару до описаного стану. Робота складається з трьох кроків: написати, спланувати, застосувати.\n</fragment>\n<fragment source=\"[[Цикл роботи Terraform#Що роблять plan і apply]]\" path=\"Terraform/Цикл роботи Terraform.md\" distance=\"0.336\">\nКоманда `terraform plan` порівнює конфігурацію зі станом і показує, що буде створено, змінено або знищено. Нічого при цьому не змінюється.\n\nКоманда `terraform apply` виконує план і записує результат у Стан Terraform. Перед першим запуском потрібна `terraform init`: вона завантажує провайдери й модулі та налаштовує бекенд.\n\nГоловне правило – читати план до застосування. Рядок «destroy» поруч із базою даних означає, що її буде видалено.\n</fragment>\n<fragment source=\"[[Композиція модулів#Композиція модулів]]\" path=\"Terraform/Композиція модулів.md\" distance=\"0.341\">\nКомпозиція модулів – це спосіб збирати систему з невеликих незалежних модулів, які з'єднує кореневий модуль.\n</fragment>",
+      "seconds": 0.93,
+      "llm_calls": 2,
+      "usage": {
+        "prompt_tokens": 1261,
+        "output_tokens": 56,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 3,
+      "action": "rejected",
+      "arguments": null,
+      "decision_summary": "",
+      "rejected": {
+        "action": "search_knowledge",
+        "arguments": {
+          "query": "Terragrunt переваги"
+        },
+        "decision_summary": "Я маю інформацію про робочі простори, але мені потрібно знайти інформацію про Terragrunt, щоб відповісти на питання про його переваги."
+      },
+      "observation": "ERROR: search 'Terragrunt переваги' was already done at step 2; use its result, change the query or finish",
+      "seconds": 0.76,
+      "llm_calls": 3,
+      "usage": {
+        "prompt_tokens": 1780,
+        "output_tokens": 63,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 4,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "Terragrunt переваги перед робочими просторами"
+      },
+      "decision_summary": "Пошук конкретних переваг Terragrunt, оскільки наявних даних про Terragrunt недостатньо для відповіді.",
+      "observation": "<fragment source=\"[[Робочі простори Terraform#Чому робочі простори не ізолюють prod]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.291\">\nРобочі простори не ізолюють prod, бо всі вони використовують один бекенд і ті самі облікові дані. Хто може змінити dev, той може змінити і prod. Документація Terraform прямо каже не застосовувати їх там, де потрібні окремі права доступу.\n\nЄ і людський ризик: активний простір не видно в коді, тож легко виконати `apply` не там.\n\nДля постійних середовищ краще окремі каталоги: Середовища dev, staging і prod. Що саме розділяє простір, пояснює нотатка Стан Terraform.\n</fragment>\n<fragment source=\"[[Робочі простори Terraform#Для чого підходять робочі простори]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.298\">\nРобочі простори підходять для тимчасових копій інфраструктури, наприклад щоб перевірити зміни з гілки й потім усе видалити. Код і завантажені провайдери спільні, тому нову копію отримують швидко.\n\nПростір `default` існує завжди, видалити його не можна. Нові створює `terraform workspace new`, а перемикає `terraform workspace select`. Назва доступна в коді як `terraform.workspace`.\n</fragment>\n<fragment source=\"[[Робочі простори Terraform#Робочі простори Terraform]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.306\">\nРобочий простір (workspace) – це окремий екземпляр стану для тієї самої конфігурації в тому самому каталозі та бекенді.\n</fragment>\n<fragment source=\"[[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]]\" path=\"Terraform/Середовища dev, staging і prod.md\" distance=\"0.332\">\nДля кожного середовища створюють окремий каталог з власним бекендом, а спільний код тримають у модулях:\n\n```\nmodules/\n  network/\n  app/\n  database/\nenvironments/\n  dev/       main.tf  backend.tf  terraform.tfvars\n  staging/   main.tf  backend.tf  terraform.tfvars\n  prod/      main.tf  backend.tf  terraform.tfvars\n```\n\nКореневий модуль середовища короткий: налаштування бекенду і кілька викликів модулів із різними аргументами. Саме такий підхід документація Terraform радить замість робочих просторів, коли середовищам потрібні окремі права.\n</fragment>",
+      "seconds": 1.18,
+      "llm_calls": 4,
+      "usage": {
+        "prompt_tokens": 1809,
+        "output_tokens": 63,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 5,
+      "action": "rejected",
+      "arguments": null,
+      "decision_summary": "",
+      "rejected": {
+        "action": "search_knowledge",
+        "arguments": {
+          "query": "Terragrunt переваги перед робочими просторами"
+        },
+        "decision_summary": "Виконати пошук конкретно про переваги Terragrunt, оскільки наявні дані містять інформацію лише про робочі простори Terraform."
+      },
+      "observation": "ERROR: search 'Terragrunt переваги перед робочими просторами' was already done at step 4; use its result, change the query or finish",
+      "seconds": 0.68,
+      "llm_calls": 5,
+      "usage": {
+        "prompt_tokens": 2474,
+        "output_tokens": 67,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 6,
+      "action": "finish",
+      "arguments": {
+        "answer": "Інформація про Terragrunt у базі знань відсутня, тому порівняти його з робочими просторами Terraform неможливо. Робочі простори Terraform, згідно з нотаткою [[Робочі простори Terraform#Чому робочі простори не ізолюють prod]], підходять лише для тимчасових середовищ, оскільки не забезпечують ізоляцію прав доступу чи бекендів, що робить їх непридатними для продуктивних середовищ. Для постійних середовищ (dev, staging, prod) рекомендується використовувати окремі каталоги з власними бекендами [[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]]."
+      },
+      "decision_summary": "У базі знань немає інформації про Terragrunt, тому я надаю фінальну відповідь згідно з наявними даними про обмеження робочих просторів Terraform.",
+      "observation": null,
+      "seconds": 1.12,
+      "llm_calls": 6,
+      "usage": {
+        "prompt_tokens": 2509,
+        "output_tokens": 222,
+        "thinking_tokens": null
+      }
+    }
+  ]
+}

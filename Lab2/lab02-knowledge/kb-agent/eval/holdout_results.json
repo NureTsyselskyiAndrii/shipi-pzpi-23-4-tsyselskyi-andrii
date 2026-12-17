@@ -1,0 +1,177 @@
+{
+  "k": 4,
+  "cases": 12,
+  "in_scope": 8,
+  "hit_at_k": 1.0,
+  "mrr": 1.0,
+  "max_distance": 0.35,
+  "out_of_scope_accepted": 1,
+  "in_scope_rejected": 0,
+  "max_correct_distance": 0.342,
+  "min_out_of_scope_distance": 0.323,
+  "rows": [
+    {
+      "query": "Що обрати, якщо команда не хоче оновлювати сервери сама?",
+      "expected": [
+        "Моделі сервісів/IaaS, PaaS і SaaS.md",
+        "Моделі сервісів/Спільна відповідальність за безпеку.md"
+      ],
+      "top": [
+        "Моделі сервісів/IaaS, PaaS і SaaS.md",
+        "Моделі сервісів/Безсерверні функції.md",
+        "Моделі сервісів/Спільна відповідальність за безпеку.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.304,
+      "correct_distance": 0.304
+    },
+    {
+      "query": "Що перевірити перед тим, як виконати apply?",
+      "expected": [
+        "Terraform/Цикл роботи Terraform.md"
+      ],
+      "top": [
+        "Terraform/Цикл роботи Terraform.md",
+        "Terraform/Цикл роботи Terraform.md",
+        "Terraform/Цикл роботи Terraform.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.271,
+      "correct_distance": 0.271
+    },
+    {
+      "query": "Чому модуль бази даних не повинен сам створювати мережу?",
+      "expected": [
+        "Terraform/Композиція модулів.md"
+      ],
+      "top": [
+        "Terraform/Композиція модулів.md",
+        "Terraform/Композиція модулів.md",
+        "Terraform/Модулі Terraform.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.306,
+      "correct_distance": 0.306
+    },
+    {
+      "query": "Чи запам'ятовує lock-файл версії модулів?",
+      "expected": [
+        "Terraform/Модулі Terraform.md"
+      ],
+      "top": [
+        "Terraform/Модулі Terraform.md",
+        "Terraform/Віддалений бекенд і блокування стану.md",
+        "Terraform/Віддалений бекенд і блокування стану.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.252,
+      "correct_distance": 0.252
+    },
+    {
+      "query": "Скільки зон доступності займає одна підмережа?",
+      "expected": [
+        "Мережа й безпека/VPC і підмережі.md"
+      ],
+      "top": [
+        "Мережа й безпека/VPC і підмережі.md",
+        "Мережа й безпека/VPC і підмережі.md",
+        "Мережа й безпека/VPC і підмережі.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.237,
+      "correct_distance": 0.237
+    },
+    {
+      "query": "За скільки попереджають про зупинку дешевої машини?",
+      "expected": [
+        "Вартість/Моделі оплати обчислень.md"
+      ],
+      "top": [
+        "Вартість/Моделі оплати обчислень.md",
+        "Вартість/Моделі оплати обчислень.md",
+        "Вартість/Моделі оплати обчислень.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.342,
+      "correct_distance": 0.342
+    },
+    {
+      "query": "З яких етапів складається робота над витратами на хмару?",
+      "expected": [
+        "Вартість/FinOps.md"
+      ],
+      "top": [
+        "Вартість/FinOps.md",
+        "Вартість/FinOps.md",
+        "Вартість/FinOps.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.262,
+      "correct_distance": 0.262
+    },
+    {
+      "query": "За якими ознаками сервіс вважають хмарним?",
+      "expected": [
+        "Моделі сервісів/Ознаки хмари за NIST.md"
+      ],
+      "top": [
+        "Моделі сервісів/Ознаки хмари за NIST.md",
+        "Моделі сервісів/Ознаки хмари за NIST.md",
+        "Моделі сервісів/Ознаки хмари за NIST.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.198,
+      "correct_distance": 0.198
+    },
+    {
+      "query": "Як зібрати Docker-образ у GitHub Actions?",
+      "expected": [],
+      "top": [
+        "Terraform/Цикл роботи Terraform.md",
+        "Terraform/Цикл роботи Terraform.md",
+        "Вартість/Оцінка вартості до застосування.md"
+      ],
+      "rank": null,
+      "best_distance": 0.425,
+      "correct_distance": null
+    },
+    {
+      "query": "Скільки може тривати спринт у Scrum?",
+      "expected": [],
+      "top": [
+        "Моделі сервісів/Безсерверні функції.md",
+        "Вартість/FinOps.md",
+        "Вартість/Моделі оплати обчислень.md"
+      ],
+      "rank": null,
+      "best_distance": 0.458,
+      "correct_distance": null
+    },
+    {
+      "query": "Як у Pulumi описати інфраструктуру мовою Python?",
+      "expected": [],
+      "top": [
+        "Terraform/Цикл роботи Terraform.md",
+        "Моделі сервісів/Ознаки хмари за NIST.md",
+        "Terraform/Дрейф інфраструктури.md"
+      ],
+      "rank": null,
+      "best_distance": 0.323,
+      "correct_distance": null
+    },
+    {
+      "query": "Як налаштувати CDN CloudFront?",
+      "expected": [],
+      "top": [
+        "Terraform/Віддалений бекенд і блокування стану.md",
+        "Мережа й безпека/VPC і підмережі.md",
+        "Мережа й безпека/VPC і підмережі.md"
+      ],
+      "rank": null,
+      "best_distance": 0.381,
+      "correct_distance": null
+    }
+  ],
+  "embedder": "gemini-embedding-001:768",
+  "embedding_calls": 12
+}

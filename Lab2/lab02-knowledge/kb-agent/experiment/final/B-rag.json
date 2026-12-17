@@ -1,0 +1,25 @@
+{
+  "goal": "Як організувати модулі Terraform для dev, staging і prod?",
+  "mode": "rag",
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "embedding_calls": 1,
+  "seconds": 1.61,
+  "usage": {
+    "prompt_tokens": 788,
+    "output_tokens": 238,
+    "thinking_tokens": null
+  },
+  "final_answer": "Для організації середовищ dev, staging і prod варто використовувати спільні модулі та окрему кореневу конфігурацію для кожного середовища [[Середовища dev, staging і prod#Середовища dev, staging і prod]].\n\nДля кожного середовища створюється окремий каталог із власними файлами `main.tf`, `backend.tf` та `terraform.tfvars`, тоді як спільний код виноситься в окремі модулі [[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]]. Така структура дозволяє забезпечити ізоляцію середовищ, оскільки кожне з них має окремий стан, облікові дані та права доступу [[Середовища dev, staging і prod#Що має відрізнятися між dev, staging і prod]].\n\nЗміни в модулях рекомендується просувати поступово: від dev до staging і далі до prod, використовуючи різні версії модулів для кожного середовища [[Середовища dev, staging і prod#Як просувати зміну від dev до prod]].",
+  "error": null,
+  "trace": [
+    {
+      "step": 1,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "Як організувати модулі Terraform для dev, staging і prod?"
+      },
+      "observation": "<fragment source=\"[[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]]\" path=\"Terraform/Середовища dev, staging і prod.md\" distance=\"0.168\">\nДля кожного середовища створюють окремий каталог з власним бекендом, а спільний код тримають у модулях:\n\n```\nmodules/\n  network/\n  app/\n  database/\nenvironments/\n  dev/       main.tf  backend.tf  terraform.tfvars\n  staging/   main.tf  backend.tf  terraform.tfvars\n  prod/      main.tf  backend.tf  terraform.tfvars\n```\n\nКореневий модуль середовища короткий: налаштування бекенду і кілька викликів модулів із різними аргументами. Саме такий підхід документація Terraform радить замість робочих просторів, коли середовищам потрібні окремі права.\n</fragment>\n<fragment source=\"[[Середовища dev, staging і prod#Середовища dev, staging і prod]]\" path=\"Terraform/Середовища dev, staging і prod.md\" distance=\"0.169\">\nСередовища dev, staging і prod мають бути схожими, але ізольованими. Найнадійніший спосіб – спільні модулі та окрема коренева конфігурація для кожного середовища.\n</fragment>\n<fragment source=\"[[Середовища dev, staging і prod#Як просувати зміну від dev до prod]]\" path=\"Terraform/Середовища dev, staging і prod.md\" distance=\"0.171\">\nЗміну модуля просувають поступово: спершу dev, потім staging, потім prod. Для цього кожне середовище посилається на конкретну версію модуля, а перехід на нову версію – це окремий pull request.\n\nЯкщо всі середовища беруть модуль за локальним шляхом, зміна модуля потрапляє в усі відразу при наступному `apply`. Про версії йдеться в нотатці Модулі Terraform, про альтернативу з одним каталогом – у нотатці Робочі простори Terraform.\n</fragment>\n<fragment source=\"[[Середовища dev, staging і prod#Що має відрізнятися між dev, staging і prod]]\" path=\"Terraform/Середовища dev, staging і prod.md\" distance=\"0.185\">\nМіж середовищами мають відрізнятися значення, а не структура: розмір машин, кількість копій, строк зберігання резервних копій, домен. Їх задають через Змінні Terraform.\n\nОкремими мають бути також стан і облікові дані. Помилка в dev не зачепить prod, якщо в dev просто немає прав на prod: Віддалений бекенд і блокування стану, Найменші привілеї в IAM.\n\nStaging варто тримати максимально схожим на prod, інакше перевірка на ньому мало що доводить.\n</fragment>"
+    }
+  ]
+}

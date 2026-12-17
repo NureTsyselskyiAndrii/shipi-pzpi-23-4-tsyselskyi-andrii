@@ -1,0 +1,25 @@
+{
+  "goal": "Чим Terragrunt кращий за робочі простори Terraform?",
+  "mode": "rag",
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "embedding_calls": 1,
+  "seconds": 0.95,
+  "usage": {
+    "prompt_tokens": 759,
+    "output_tokens": 26,
+    "thinking_tokens": null
+  },
+  "final_answer": "База знань не містить інформації щодо того, чим Terragrunt кращий за робочі простори Terraform.",
+  "error": null,
+  "trace": [
+    {
+      "step": 1,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "Чим Terragrunt кращий за робочі простори Terraform?"
+      },
+      "observation": "<fragment source=\"[[Робочі простори Terraform#Чому робочі простори не ізолюють prod]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.292\">\nРобочі простори не ізолюють prod, бо всі вони використовують один бекенд і ті самі облікові дані. Хто може змінити dev, той може змінити і prod. Документація Terraform прямо каже не застосовувати їх там, де потрібні окремі права доступу.\n\nЄ і людський ризик: активний простір не видно в коді, тож легко виконати `apply` не там.\n\nДля постійних середовищ краще окремі каталоги: Середовища dev, staging і prod. Що саме розділяє простір, пояснює нотатка Стан Terraform.\n</fragment>\n<fragment source=\"[[Робочі простори Terraform#Для чого підходять робочі простори]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.301\">\nРобочі простори підходять для тимчасових копій інфраструктури, наприклад щоб перевірити зміни з гілки й потім усе видалити. Код і завантажені провайдери спільні, тому нову копію отримують швидко.\n\nПростір `default` існує завжди, видалити його не можна. Нові створює `terraform workspace new`, а перемикає `terraform workspace select`. Назва доступна в коді як `terraform.workspace`.\n</fragment>\n<fragment source=\"[[Робочі простори Terraform#Робочі простори Terraform]]\" path=\"Terraform/Робочі простори Terraform.md\" distance=\"0.311\">\nРобочий простір (workspace) – це окремий екземпляр стану для тієї самої конфігурації в тому самому каталозі та бекенді.\n</fragment>\n<fragment source=\"[[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]]\" path=\"Terraform/Середовища dev, staging і prod.md\" distance=\"0.329\">\nДля кожного середовища створюють окремий каталог з власним бекендом, а спільний код тримають у модулях:\n\n```\nmodules/\n  network/\n  app/\n  database/\nenvironments/\n  dev/       main.tf  backend.tf  terraform.tfvars\n  staging/   main.tf  backend.tf  terraform.tfvars\n  prod/      main.tf  backend.tf  terraform.tfvars\n```\n\nКореневий модуль середовища короткий: налаштування бекенду і кілька викликів модулів із різними аргументами. Саме такий підхід документація Terraform радить замість робочих просторів, коли середовищам потрібні окремі права.\n</fragment>"
+    }
+  ]
+}

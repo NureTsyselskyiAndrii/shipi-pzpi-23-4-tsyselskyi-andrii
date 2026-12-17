@@ -1,0 +1,302 @@
+{
+  "k": 4,
+  "cases": 21,
+  "in_scope": 16,
+  "hit_at_k": 1.0,
+  "mrr": 0.969,
+  "max_distance": 0.35,
+  "out_of_scope_accepted": 1,
+  "in_scope_rejected": 0,
+  "max_correct_distance": 0.336,
+  "min_out_of_scope_distance": 0.321,
+  "rows": [
+    {
+      "query": "Хто оновлює операційну систему, якщо орендувати віртуальну машину?",
+      "expected": [
+        "Моделі сервісів/Спільна відповідальність за безпеку.md",
+        "Моделі сервісів/IaaS, PaaS і SaaS.md"
+      ],
+      "top": [
+        "Моделі сервісів/Спільна відповідальність за безпеку.md",
+        "Моделі сервісів/Спільна відповідальність за безпеку.md",
+        "Моделі сервісів/IaaS, PaaS і SaaS.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.311,
+      "correct_distance": 0.311
+    },
+    {
+      "query": "Скільки часу може працювати одна функція Lambda?",
+      "expected": [
+        "Моделі сервісів/Безсерверні функції.md"
+      ],
+      "top": [
+        "Моделі сервісів/Безсерверні функції.md",
+        "Моделі сервісів/Безсерверні функції.md",
+        "Моделі сервісів/Безсерверні функції.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.19,
+      "correct_distance": 0.19
+    },
+    {
+      "query": "Що таке cloud bursting?",
+      "expected": [
+        "Моделі сервісів/Моделі розгортання хмари.md"
+      ],
+      "top": [
+        "Моделі сервісів/Моделі розгортання хмари.md",
+        "Моделі сервісів/Ознаки хмари за NIST.md",
+        "Моделі сервісів/Моделі розгортання хмари.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.292,
+      "correct_distance": 0.292
+    },
+    {
+      "query": "Чому не можна комітити tfstate у репозиторій?",
+      "expected": [
+        "Terraform/Стан Terraform.md",
+        "Мережа й безпека/Секрети в Terraform.md"
+      ],
+      "top": [
+        "Terraform/Стан Terraform.md",
+        "Terraform/Стан Terraform.md",
+        "Мережа й безпека/Секрети в Terraform.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.214,
+      "correct_distance": 0.214
+    },
+    {
+      "query": "Як зробити, щоб двоє колег не запустили apply одночасно?",
+      "expected": [
+        "Terraform/Віддалений бекенд і блокування стану.md"
+      ],
+      "top": [
+        "Terraform/Цикл роботи Terraform.md",
+        "Terraform/Віддалений бекенд і блокування стану.md",
+        "Terraform/Цикл роботи Terraform.md"
+      ],
+      "rank": 2,
+      "best_distance": 0.265,
+      "correct_distance": 0.297
+    },
+    {
+      "query": "Які файли має містити мінімальний модуль?",
+      "expected": [
+        "Terraform/Модулі Terraform.md"
+      ],
+      "top": [
+        "Terraform/Модулі Terraform.md",
+        "Terraform/Композиція модулів.md",
+        "Terraform/Композиція модулів.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.25,
+      "correct_distance": 0.25
+    },
+    {
+      "query": "Чи можна відокремити продуктивне середовище за допомогою terraform workspace?",
+      "expected": [
+        "Terraform/Робочі простори Terraform.md"
+      ],
+      "top": [
+        "Terraform/Робочі простори Terraform.md",
+        "Terraform/Робочі простори Terraform.md",
+        "Terraform/Робочі простори Terraform.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.189,
+      "correct_distance": 0.189
+    },
+    {
+      "query": "Що важливіше: файл tfvars чи змінна оточення TF_VAR?",
+      "expected": [
+        "Terraform/Змінні Terraform.md"
+      ],
+      "top": [
+        "Terraform/Змінні Terraform.md",
+        "Мережа й безпека/Секрети в Terraform.md",
+        "Terraform/Змінні Terraform.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.229,
+      "correct_distance": 0.229
+    },
+    {
+      "query": "Хтось змінив ресурс руками в консолі. Як це виявити?",
+      "expected": [
+        "Terraform/Дрейф інфраструктури.md"
+      ],
+      "top": [
+        "Terraform/Дрейф інфраструктури.md",
+        "Terraform/Дрейф інфраструктури.md",
+        "Terraform/Стан Terraform.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.317,
+      "correct_distance": 0.317
+    },
+    {
+      "query": "Чому базу даних не видно з інтернету, якщо вона в приватній підмережі?",
+      "expected": [
+        "Мережа й безпека/VPC і підмережі.md"
+      ],
+      "top": [
+        "Мережа й безпека/VPC і підмережі.md",
+        "Мережа й безпека/VPC і підмережі.md",
+        "Мережа й безпека/VPC і підмережі.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.257,
+      "correct_distance": 0.257
+    },
+    {
+      "query": "Що з фільтрів трафіку вимагає окремого правила для відповідей?",
+      "expected": [
+        "Мережа й безпека/Групи безпеки і мережеві ACL.md"
+      ],
+      "top": [
+        "Мережа й безпека/Групи безпеки і мережеві ACL.md",
+        "Мережа й безпека/Групи безпеки і мережеві ACL.md",
+        "Мережа й безпека/Групи безпеки і мережеві ACL.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.336,
+      "correct_distance": 0.336
+    },
+    {
+      "query": "Чим небезпечний постійний ключ доступу?",
+      "expected": [
+        "Мережа й безпека/Найменші привілеї в IAM.md"
+      ],
+      "top": [
+        "Мережа й безпека/Найменші привілеї в IAM.md",
+        "Мережа й безпека/Секрети в Terraform.md",
+        "Мережа й безпека/Секрети в Terraform.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.281,
+      "correct_distance": 0.281
+    },
+    {
+      "query": "Чи захищає позначка sensitive пароль у файлі стану?",
+      "expected": [
+        "Мережа й безпека/Секрети в Terraform.md"
+      ],
+      "top": [
+        "Мережа й безпека/Секрети в Terraform.md",
+        "Мережа й безпека/Секрети в Terraform.md",
+        "Мережа й безпека/Секрети в Terraform.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.19,
+      "correct_distance": 0.19
+    },
+    {
+      "query": "На чому можна зекономити, якщо завдання дозволено перервати?",
+      "expected": [
+        "Вартість/Моделі оплати обчислень.md"
+      ],
+      "top": [
+        "Вартість/Моделі оплати обчислень.md",
+        "Вартість/Моделі оплати обчислень.md",
+        "Вартість/FinOps.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.32,
+      "correct_distance": 0.32
+    },
+    {
+      "query": "Чому я поставив тег, а у звіті про витрати його немає?",
+      "expected": [
+        "Вартість/Теги для обліку витрат.md"
+      ],
+      "top": [
+        "Вартість/Теги для обліку витрат.md",
+        "Вартість/Теги для обліку витрат.md",
+        "Вартість/Теги для обліку витрат.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.205,
+      "correct_distance": 0.205
+    },
+    {
+      "query": "Як побачити, скільки коштуватиме зміна, ще в pull request?",
+      "expected": [
+        "Вартість/Оцінка вартості до застосування.md"
+      ],
+      "top": [
+        "Вартість/Оцінка вартості до застосування.md",
+        "Вартість/Оцінка вартості до застосування.md",
+        "Вартість/Оцінка вартості до застосування.md"
+      ],
+      "rank": 1,
+      "best_distance": 0.26,
+      "correct_distance": 0.26
+    },
+    {
+      "query": "Який рецепт борщу?",
+      "expected": [],
+      "top": [
+        "Мережа й безпека/Групи безпеки і мережеві ACL.md",
+        "Terraform/Композиція модулів.md",
+        "Вартість/Теги для обліку витрат.md"
+      ],
+      "rank": null,
+      "best_distance": 0.481,
+      "correct_distance": null
+    },
+    {
+      "query": "Як налаштувати Kubernetes Ingress?",
+      "expected": [],
+      "top": [
+        "Мережа й безпека/Групи безпеки і мережеві ACL.md",
+        "Мережа й безпека/VPC і підмережі.md",
+        "Вартість/Оцінка вартості до застосування.md"
+      ],
+      "rank": null,
+      "best_distance": 0.427,
+      "correct_distance": null
+    },
+    {
+      "query": "Як написати playbook для Ansible?",
+      "expected": [],
+      "top": [
+        "Terraform/Цикл роботи Terraform.md",
+        "Terraform/Цикл роботи Terraform.md",
+        "Terraform/Цикл роботи Terraform.md"
+      ],
+      "rank": null,
+      "best_distance": 0.371,
+      "correct_distance": null
+    },
+    {
+      "query": "Як працює індекс B-tree в PostgreSQL?",
+      "expected": [],
+      "top": [
+        "Terraform/Композиція модулів.md",
+        "Вартість/Оцінка вартості до застосування.md",
+        "Terraform/Цикл роботи Terraform.md"
+      ],
+      "rank": null,
+      "best_distance": 0.433,
+      "correct_distance": null
+    },
+    {
+      "query": "Що таке Terragrunt?",
+      "expected": [],
+      "top": [
+        "Terraform/Цикл роботи Terraform.md",
+        "Terraform/Композиція модулів.md",
+        "Terraform/Цикл роботи Terraform.md"
+      ],
+      "rank": null,
+      "best_distance": 0.321,
+      "correct_distance": null
+    }
+  ],
+  "embedder": "gemini-embedding-001:768",
+  "embedding_calls": 21
+}

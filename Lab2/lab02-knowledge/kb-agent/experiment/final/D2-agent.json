@@ -1,0 +1,78 @@
+{
+  "goal": "Як перенести інфраструктуру з Terraform у Pulumi?",
+  "mode": "agent",
+  "model": "gemini-3.1-flash-lite",
+  "stop_reason": "finish",
+  "steps": 4,
+  "llm_calls": 4,
+  "actions": 3,
+  "embedding_calls": 3,
+  "seconds": 3.9,
+  "final_answer": "У моїй базі знань відсутня інформація щодо перенесення інфраструктури з Terraform у Pulumi.",
+  "trace": [
+    {
+      "step": 1,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "перенесення інфраструктури Terraform Pulumi"
+      },
+      "decision_summary": "Шукаю інформацію про міграцію з Terraform у Pulumi у наявній базі знань.",
+      "observation": "<fragment source=\"[[Цикл роботи Terraform#Цикл роботи Terraform]]\" path=\"Terraform/Цикл роботи Terraform.md\" distance=\"0.317\">\nTerraform описує інфраструктуру в текстових файлах і приводить хмару до описаного стану. Робота складається з трьох кроків: написати, спланувати, застосувати.\n</fragment>\n<fragment source=\"[[Цикл роботи Terraform#Як цикл працює в команді]]\" path=\"Terraform/Цикл роботи Terraform.md\" distance=\"0.324\">\nУ команді зміни до інфраструктури проходять рев'ю так само, як код: гілка, pull request, перевірка плану, злиття. План із pull request прикладають до рев'ю, щоб було видно наслідки, а не лише текст.\n\nПлан із pull request може застаріти: поки триває рев'ю, інфраструктура змінюється. Тому перед `apply` план будують ще раз на спільній гілці.\n\nЩоб двоє людей не застосували зміни одночасно, потрібен Віддалений бекенд і блокування стану.\n</fragment>\n<fragment source=\"[[Дрейф інфраструктури#Дрейф інфраструктури]]\" path=\"Terraform/Дрейф інфраструктури.md\" distance=\"0.329\">\nДрейф (drift) – це розбіжність між станом Terraform і реальною інфраструктурою. Вона виникає, коли ресурс змінили в обхід Terraform.\n</fragment>\n<fragment source=\"[[Дрейф інфраструктури#Звідки береться дрейф]]\" path=\"Terraform/Дрейф інфраструктури.md\" distance=\"0.329\">\nДрейф виникає, коли хтось змінює ресурс вручну в консолі або іншим інструментом. Наприклад, під час аварії відкрили порт у групі безпеки й забули описати це в коді.\n\nНаступний `apply` спробує повернути все до конфігурації. Корисне ручне виправлення при цьому зникне, а інколи ресурс буде створено заново.\n</fragment>",
+      "seconds": 1.04,
+      "llm_calls": 1,
+      "usage": {
+        "prompt_tokens": 599,
+        "output_tokens": 57,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 2,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "Pulumi міграція Terraform"
+      },
+      "decision_summary": "Я шукаю інформацію про інструменти або методи міграції з Terraform у Pulumi, оскільки поточні знання стосуються лише принципів роботи Terraform.",
+      "observation": "<fragment source=\"[[Цикл роботи Terraform#Цикл роботи Terraform]]\" path=\"Terraform/Цикл роботи Terraform.md\" distance=\"0.321\">\nTerraform описує інфраструктуру в текстових файлах і приводить хмару до описаного стану. Робота складається з трьох кроків: написати, спланувати, застосувати.\n</fragment>\n<fragment source=\"[[Цикл роботи Terraform#Що роблять plan і apply]]\" path=\"Terraform/Цикл роботи Terraform.md\" distance=\"0.324\">\nКоманда `terraform plan` порівнює конфігурацію зі станом і показує, що буде створено, змінено або знищено. Нічого при цьому не змінюється.\n\nКоманда `terraform apply` виконує план і записує результат у Стан Terraform. Перед першим запуском потрібна `terraform init`: вона завантажує провайдери й модулі та налаштовує бекенд.\n\nГоловне правило – читати план до застосування. Рядок «destroy» поруч із базою даних означає, що її буде видалено.\n</fragment>\n<fragment source=\"[[Дрейф інфраструктури#Звідки береться дрейф]]\" path=\"Terraform/Дрейф інфраструктури.md\" distance=\"0.324\">\nДрейф виникає, коли хтось змінює ресурс вручну в консолі або іншим інструментом. Наприклад, під час аварії відкрили порт у групі безпеки й забули описати це в коді.\n\nНаступний `apply` спробує повернути все до конфігурації. Корисне ручне виправлення при цьому зникне, а інколи ресурс буде створено заново.\n</fragment>\n<fragment source=\"[[Дрейф інфраструктури#Як знайти і виправити дрейф]]\" path=\"Terraform/Дрейф інфраструктури.md\" distance=\"0.327\">\nДрейф показує команда `terraform plan -refresh-only`: вона порівнює Стан Terraform з реальними ресурсами і нічого не змінює в інфраструктурі. Параметр є з версії 0.15.4; раніше для цього була окрема команда `terraform refresh`.\n\nДалі є два шляхи:\n\n- зміна була помилковою: звичайний `terraform apply` поверне описаний стан;\n- зміна потрібна: її додають у код, а `terraform apply -refresh-only` оновлює стан.\n\nПеревірку на дрейф зручно запускати за розкладом. Краща профілактика – забрати в людей права на ручні зміни в prod: Найменші привілеї в IAM. Звичайний порядок змін описано в нотатці Цикл роботи Terraform.\n</fragment>",
+      "seconds": 0.82,
+      "llm_calls": 2,
+      "usage": {
+        "prompt_tokens": 1101,
+        "output_tokens": 79,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 3,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "Pulumi"
+      },
+      "decision_summary": "Перевіряю базу знань на наявність інформації про Pulumi для відповіді на питання про міграцію.",
+      "observation": "NOT_FOUND: no notes closer than 0.35 for query 'Pulumi' (best distance: 0.365).",
+      "seconds": 0.88,
+      "llm_calls": 3,
+      "usage": {
+        "prompt_tokens": 1749,
+        "output_tokens": 51,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 4,
+      "action": "finish",
+      "arguments": {
+        "answer": "У моїй базі знань відсутня інформація щодо перенесення інфраструктури з Terraform у Pulumi."
+      },
+      "decision_summary": "У базі знань немає інформації про Pulumi, тому завершую роботу.",
+      "observation": null,
+      "seconds": 1.06,
+      "llm_calls": 4,
+      "usage": {
+        "prompt_tokens": 1781,
+        "output_tokens": 64,
+        "thinking_tokens": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "collapse-filter": true,
+  "search": "-path:_templates",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": true,
+  "collapse-color-groups": true,
+  "colorGroups": [
+    {
+      "query": "path:\"Мережа й безпека\"",
+      "color": {
+        "a": 1,
+        "rgb": 14042410
+      }
+    },
+    {
+      "query": "path:\"Вартість\"",
+      "color": {
+        "a": 1,
+        "rgb": 2071893
+      }
+    },
+    {
+      "query": "path:\"Моделі сервісів\"",
+      "color": {
+        "a": 1,
+        "rgb": 9064400
+      }
+    },
+    {
+      "query": "path:\"Terraform\"",
+      "color": {
+        "a": 1,
+        "rgb": 2783446
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": true,
+  "textFadeMultiplier": -3,
+  "nodeSizeMultiplier": 1.2,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true,
+  "centerStrength": 0.62,
+  "repelStrength": 13,
+  "linkStrength": 0.8,
+  "linkDistance": 130,
+  "scale": 0.8,
+  "close": true
+}

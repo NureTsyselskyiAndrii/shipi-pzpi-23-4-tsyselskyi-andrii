@@ -1,0 +1,66 @@
+{
+  "goal": "Скільки IP-адрес можна використати в підмережі AWS розміром /24?",
+  "mode": "agent",
+  "model": "gemini-3.1-flash-lite",
+  "stop_reason": "finish",
+  "steps": 3,
+  "llm_calls": 4,
+  "actions": 2,
+  "embedding_calls": 2,
+  "seconds": 10.0,
+  "final_answer": "У підмережі AWS розміром /24 можна використати 251 IP-адресу, оскільки AWS резервує 5 адрес для власних потреб із загальної кількості 256 адрес [[VPC і підмережі#Як спланувати адреси підмереж]].",
+  "trace": [
+    {
+      "step": 1,
+      "llm_errors": [
+        "model temporarily unavailable (503 UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.)"
+      ],
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "AWS підмережа /24 кількість IP",
+        "tag": "Мережа й безпека"
+      },
+      "decision_summary": "Шукаю інформацію про розрахунок IP-адрес для підмереж AWS у розділі мережі та безпеки.",
+      "observation": "NOT_FOUND: no notes closer than 0.35 for query 'AWS підмережа /24 кількість IP' with tag 'Мережа й безпека' (best distance: n/a).",
+      "seconds": 7.71,
+      "llm_calls": 2,
+      "usage": {
+        "prompt_tokens": 539,
+        "output_tokens": 70,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 2,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "кількість IP адрес у підмережі"
+      },
+      "decision_summary": "Виконую загальний пошук інформації про кількість IP-адрес у підмережах, оскільки специфічний пошук за AWS не дав результатів.",
+      "observation": "<fragment source=\"[[VPC і підмережі#Як спланувати адреси підмереж]]\" path=\"Мережа й безпека/VPC і підмережі.md\" distance=\"0.277\">\nПідмережа AWS має розмір від /28 до /16, а діапазони підмереж однієї VPC не перетинаються. П'ять адрес у кожній підмережі зарезервовано: у мережі /24 лишається 251 адреса з 256.\n\nОдна підмережа лежить рівно в одній зоні доступності. Тому для стійкості до відмови створюють принаймні по дві підмережі кожного типу в різних зонах.\n\nДоступ до ресурсів далі обмежують Групи безпеки і мережеві ACL. Мережу зручно описати окремим модулем: Модулі Terraform.\n</fragment>\n<fragment source=\"[[VPC і підмережі#VPC і підмережі]]\" path=\"Мережа й безпека/VPC і підмережі.md\" distance=\"0.333\">\nVPC – це ізольована віртуальна мережа в хмарі, а підмережа – діапазон адрес усередині неї. Нижче описано правила AWS.\n</fragment>",
+      "seconds": 1.02,
+      "llm_calls": 3,
+      "usage": {
+        "prompt_tokens": 580,
+        "output_tokens": 80,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 3,
+      "action": "finish",
+      "arguments": {
+        "answer": "У підмережі AWS розміром /24 можна використати 251 IP-адресу, оскільки AWS резервує 5 адрес для власних потреб із загальної кількості 256 адрес [[VPC і підмережі#Як спланувати адреси підмереж]]."
+      },
+      "decision_summary": "Інформація про кількість доступних IP-адрес для підмережі /24 знайдена в нотатці про VPC.",
+      "observation": null,
+      "seconds": 1.19,
+      "llm_calls": 4,
+      "usage": {
+        "prompt_tokens": 878,
+        "output_tokens": 128,
+        "thinking_tokens": null
+      }
+    }
+  ]
+}

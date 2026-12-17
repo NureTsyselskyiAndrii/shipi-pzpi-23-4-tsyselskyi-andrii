@@ -1,0 +1,63 @@
+{
+  "goal": "Який бакет S3 і який ключ використано для стану prod у проєкті електронної черги ЦНАП?",
+  "mode": "agent",
+  "model": "gemini-3.1-flash-lite",
+  "stop_reason": "finish",
+  "steps": 3,
+  "llm_calls": 3,
+  "actions": 2,
+  "embedding_calls": 2,
+  "seconds": 8.87,
+  "final_answer": "Для середовища prod у проєкті електронної черги ЦНАП використовується бакет S3 з назвою `cnap-tfstate`, а ключ для зберігання стану — `prod/terraform.tfstate` [[Віддалений бекенд і блокування стану#Як налаштувати бекенд S3]].",
+  "trace": [
+    {
+      "step": 1,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "стан prod електронна черга ЦНАП",
+        "tag": "Terraform"
+      },
+      "decision_summary": "Пошук інформації про стан (state) Terraform для проєкту електронної черги ЦНАП у папці Terraform.",
+      "observation": "NOT_FOUND: no notes closer than 0.35 for query 'стан prod електронна черга ЦНАП' with tag 'Terraform' (best distance: n/a).",
+      "seconds": 0.97,
+      "llm_calls": 1,
+      "usage": {
+        "prompt_tokens": 542,
+        "output_tokens": 80,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 2,
+      "action": "search_knowledge",
+      "arguments": {
+        "query": "backend s3 terraform"
+      },
+      "decision_summary": "Шукаю загальну інформацію про конфігурацію S3 backend у Terraform, оскільки конкретний запит за назвою проєкту не дав результатів.",
+      "observation": "<fragment source=\"[[Віддалений бекенд і блокування стану#Як налаштувати бекенд S3]]\" path=\"Terraform/Віддалений бекенд і блокування стану.md\" distance=\"0.247\">\nБекенд S3 зберігає стан в об'єкті бакета, а блокування вмикає параметр `use_lockfile`:\n\n```hcl\nterraform {\n  backend \"s3\" {\n    bucket       = \"cnap-tfstate\"\n    key          = \"prod/terraform.tfstate\"\n    region       = \"eu-central-1\"\n    encrypt      = true\n    use_lockfile = true\n  }\n}\n```\n\nТипово `use_lockfile` вимкнено. Старий спосіб блокування через таблицю DynamoDB застарів, і його планують прибрати. Для бакета вмикають версіонування, щоб повернути попередній Стан Terraform після помилки.\n\nОкремий ключ або бакет для кожного середовища відокремлює їхні стани: Середовища dev, staging і prod.\n</fragment>\n<fragment source=\"[[Віддалений бекенд і блокування стану#Віддалений бекенд і блокування стану]]\" path=\"Terraform/Віддалений бекенд і блокування стану.md\" distance=\"0.268\">\nБекенд визначає, де Terraform зберігає стан. Віддалений бекенд тримає його в спільному сховищі, наприклад у бакеті S3.\n</fragment>\n<fragment source=\"[[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]]\" path=\"Terraform/Середовища dev, staging і prod.md\" distance=\"0.321\">\nДля кожного середовища створюють окремий каталог з власним бекендом, а спільний код тримають у модулях:\n\n```\nmodules/\n  network/\n  app/\n  database/\nenvironments/\n  dev/       main.tf  backend.tf  terraform.tfvars\n  staging/   main.tf  backend.tf  terraform.tfvars\n  prod/      main.tf  backend.tf  terraform.tfvars\n```\n\nКореневий модуль середовища короткий: налаштування бекенду і кілька викликів модулів із різними аргументами. Саме такий підхід документація Terraform радить замість робочих просторів, коли середовищам потрібні окремі права.\n</fragment>\n<fragment source=\"[[Секрети в Terraform#Які правила діють завжди]]\" path=\"Мережа й безпека/Секрети в Terraform.md\" distance=\"0.331\">\nНезалежно від версії Terraform діють прості правила. Секрети не пишуть у файли `.tf`, а файли `.tfvars` із секретами додають до `.gitignore`. Значення передають через змінні оточення `TF_VAR_` або сховище секретів.\n\nСтан тримають у зашифрованому бекенді з обмеженим доступом: Віддалений бекенд і блокування стану, Найменші привілеї в IAM.\n</fragment>",
+      "seconds": 5.95,
+      "llm_calls": 2,
+      "usage": {
+        "prompt_tokens": 580,
+        "output_tokens": 63,
+        "thinking_tokens": null
+      }
+    },
+    {
+      "step": 3,
+      "action": "finish",
+      "arguments": {
+        "answer": "Для середовища prod у проєкті електронної черги ЦНАП використовується бакет S3 з назвою `cnap-tfstate`, а ключ для зберігання стану — `prod/terraform.tfstate` [[Віддалений бекенд і блокування стану#Як налаштувати бекенд S3]]."
+      },
+      "decision_summary": "Знайдена інформація в нотатці містить точні назви бакета та ключа для продуктового середовища.",
+      "observation": null,
+      "seconds": 1.86,
+      "llm_calls": 3,
+      "usage": {
+        "prompt_tokens": 1315,
+        "output_tokens": 116,
+        "thinking_tokens": null
+      }
+    }
+  ]
+}
