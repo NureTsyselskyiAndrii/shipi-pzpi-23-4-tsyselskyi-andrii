@@ -1,0 +1,195 @@
+{
+  "id": "T4",
+  "kind": "team",
+  "text": "Вручну запускати terraform apply для середовища, яке обирають зі списку dev, staging, prod.",
+  "run_id": "08d06aae7c1d",
+  "llm_calls": {
+    "pipeline_writer": 3,
+    "cost_reviewer": 3,
+    "security_reviewer": 3,
+    "devops_lead": 3
+  },
+  "tokens": 19154,
+  "seconds": 19.06,
+  "stop_reason": "max_drafts",
+  "drafts": 3,
+  "kb_sources": [
+    "Середовища dev, staging і prod#Як просувати зміну від dev до prod",
+    "Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ",
+    "Середовища dev, staging і prod#Що має відрізнятися між dev, staging і prod",
+    "Змінні Terraform#Як перевіряти значення змінних"
+  ],
+  "file_name": "terraform-apply.yml",
+  "workflow": "name: Terraform Apply\n\non:\n  workflow_dispatch:\n    inputs:\n      environment:\n        description: \"Середовище для розгортання\"\n        required: true\n        default: \"dev\"\n        type: choice\n        options:\n          - dev\n          - staging\n          - prod\n\npermissions: read-all\n\njobs:\n  terraform-apply:\n    runs-on: ubuntu-22.04\n    environment: ${{ github.event.inputs.environment }}\n    timeout-minutes: 20\n    permissions:\n      id-token: write\n    env:\n      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform.d/plugin-cache\n    steps:\n      - name: Checkout\n        uses: actions/checkout@b4ffde65f46336ab88853be3071bb5333c8b4c05\n\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@a1502cd9e7512a202c611488c03e990356788e33\n        with:\n          terraform_version: 1.7.0\n\n      - name: Initialize\n        run: |\n          mkdir -p $TF_PLUGIN_CACHE_DIR\n          terraform -chdir=environments/${{ github.event.inputs.environment }} init\n\n      - name: Apply\n        env:\n          TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}\n        run: |\n          terraform -chdir=environments/${{ github.event.inputs.environment }} apply -auto-approve\n",
+  "report": "# Workflow `terraform-apply.yml`\n\nЗапит: Вручну запускати terraform apply для середовища, яке обирають зі списку dev, staging, prod.\n\n## Workflow\n```yaml\nname: Terraform Apply\n\non:\n  workflow_dispatch:\n    inputs:\n      environment:\n        description: \"Середовище для розгортання\"\n        required: true\n        default: \"dev\"\n        type: choice\n        options:\n          - dev\n          - staging\n          - prod\n\npermissions: read-all\n\njobs:\n  terraform-apply:\n    runs-on: ubuntu-22.04\n    environment: ${{ github.event.inputs.environment }}\n    timeout-minutes: 20\n    permissions:\n      id-token: write\n    env:\n      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform.d/plugin-cache\n    steps:\n      - name: Checkout\n        uses: actions/checkout@b4ffde65f46336ab88853be3071bb5333c8b4c05\n\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@a1502cd9e7512a202c611488c03e990356788e33\n        with:\n          terraform_version: 1.7.0\n\n      - name: Initialize\n        run: |\n          mkdir -p $TF_PLUGIN_CACHE_DIR\n          terraform -chdir=environments/${{ github.event.inputs.environment }} init\n\n      - name: Apply\n        env:\n          TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}\n        run: |\n          terraform -chdir=environments/${{ github.event.inputs.environment }} apply -auto-approve\n```\n\n## Рішення автора\n- Використано workflow_dispatch для ручного вибору середовища згідно з вимогами [[Середовища dev, staging і prod#Як просувати зміну від dev до prod]].\n- Використано Environment Secrets для отримання DB_PASSWORD, що забезпечує ізоляцію середовищ.\n- Налаштовано TF_PLUGIN_CACHE_DIR для прискорення ініціалізації шляхом кешування плагінів.\n- Встановлено permissions: read-all на рівні всього workflow та id-token: write для виконання аутентифікації хмарних провайдерів.\n- Використано SHA-хеші для всіх GitHub Actions для забезпечення безпеки ланцюга поставок.\n\n## Припущення\n- У репозиторії існує структура каталогів environments/dev, environments/staging та environments/prod.\n- У кожному середовищі GitHub налаштовано відповідні секрети під назвою DB_PASSWORD.\n- Аутентифікація в хмару налаштована через OIDC, що потребує id-token: write.\n- Версія Terraform 1.7.0 є актуальною для проекту.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 2 з 2\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: ні\n- **medium** (permissions): Робочий процес використовує 'permissions: read-all' на верхньому рівні, але потім перевизначає їх у задачі, що є надлишковим та потенційно небезпечним, якщо права будуть розширені в майбутньому. → Видаліть 'permissions: read-all' на рівні робочого процесу та явно вкажіть 'contents: read' (та 'id-token: write') лише у блоці permissions задачі.\n- **medium** (script_injection): Вхідні дані '${{ github.event.inputs.environment }}' використовуються безпосередньо у команді оболонки 'terraform -chdir=environments/${{ github.event.inputs.environment }}', що потенційно дозволяє ін'єкцію команд, якщо значення input не буде належним чином валідовано. → Хоча тип 'choice' обмежує значення, краще використовувати проміжну змінну оточення або додаткову валідацію в bash-скрипті перед передачею в команду terraform.\n\n## Вартість (оцінка 5 хв на запуск)\n- **medium**: Відсутнє кешування директорії плагінів Terraform між запусками. → Використовуйте actions/cache для збереження $TF_PLUGIN_CACHE_DIR, щоб уникнути повторного завантаження провайдерів під час кожного `terraform init`.\n- **low**: Відсутність параметру concurrency з cancel-in-progress. → Додайте блок concurrency: group: terraform-${{ github.event.inputs.environment }}, cancel-in-progress: true, щоб запобігти марній витраті часу при запуску кількох ідентичних завдань поспіль.\n- **medium**: Стандартний runner ubuntu-22.04 може бути повільнішим за сучасніші альтернативи. → Якщо проект має багато ресурсів, змініть runs-on на ubuntu-latest або ubuntu-24.04 для швидшого виконання завдань завдяки кращій продуктивності CPU.\n\n## Рішення\nREVISE після 3 чернеток (причина зупинки: max_drafts).\n\nНевиконані зауваження:\n- Видаліть 'permissions: read-all' на рівні робочого процесу та вкажіть мінімально необхідні права (contents: read, id-token: write) безпосередньо у завданні.\n- Додайте використання 'actions/cache' для директорії $TF_PLUGIN_CACHE_DIR, щоб мінімізувати час і витрати на завантаження провайдерів.\n- Додайте блок 'concurrency' з налаштуванням 'cancel-in-progress: true' для уникнення зайвих запусків.\n- Валідуйте змінну '${{ github.event.inputs.environment }}' перед використанням у командах, щоб уникнути ризику ін'єкції команд.\n- Оновіть 'runs-on' на 'ubuntu-latest', щоб використовувати продуктивніші ресурси виконання.",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.32,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.74,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-apply.yml\",\n  \"workflow_yaml\": \"name: Terraform Apply\\non:\\n  workflow_dispatch:\\n    inputs:\\n      environment:\\n        description: \\\"Середовище для розгортання\\\"\\n        required: true\\n        default: \\\"dev\\\"\\n        type: choice\\n        options:\\n          - de"
+    },
+    {
+      "t": 2.74,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 4.1,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Кожне виконання завантажує плагіни Terraform з нуля, що споживає час на мережеві запити.\",\n      \"recommendation\": \"Налаштуйте кешування директорії плагінів Terraform за допомогою actions/cache, щоб в"
+    },
+    {
+      "t": 7.04,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"script_injection\",\n      \"severity\": \"high\",\n      \"issue\": \"Змінна ${{ github.event.inputs.environment }} передається безпосередньо у команду shell, що може призвести до ін'єкції команд, якщо значення input не перевір"
+    },
+    {
+      "t": 7.05,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 8.18,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Додайте валідацію вхідного параметру environment у скрипті за допомогою regex, щоб запобігти ін'єкції команд.\",\n    \"Зафіксуйте версії GitHub Actions (actions/checkout та hashicorp/setup-terraform) за допомогою SHA-хешів.\",\n    \"Налаштуйте кешування дир"
+    },
+    {
+      "t": 8.18,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 10.38,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-apply.yml\",\n  \"workflow_yaml\": \"name: Terraform Apply\\non:\\n  workflow_dispatch:\\n    inputs:\\n      environment:\\n        description: 'Target environment'\\n        required: true\\n        default: 'dev'\\n        type: choice\\n        options:\\n          - dev\\n         "
+    },
+    {
+      "t": 10.38,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 12.41,
+      "author": "security_reviewer",
+      "node": "security_reviewer@2",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": false,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"medium\",\n      \"issue\": \"Блок permissions не обмежує права GITHUB_TOKEN достатньо жорстко, дозволяючи за замовчуванням успадковувати додаткові привілеї.\",\n      \"recommendation\": \"Явно"
+    },
+    {
+      "t": 12.95,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@2",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Кожен запуск виконує ініціалізацію з нуля, якщо кеш плагінів не збігається або відсутній.\",\n      \"recommendation\": \"Налаштуйте TF_PLUGIN_CACHE_DIR та переконайтеся, що шлях до кешу стабільний для пов"
+    },
+    {
+      "t": 12.95,
+      "author": "gha_team",
+      "node": "reviews@2",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 14.28,
+      "author": "devops_lead",
+      "node": "devops_lead@2",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Використайте Environment Secrets у GitHub для налаштування окремих секретів DB_PASSWORD для кожного з середовищ (dev, staging, prod) замість одного спільного секрету.\",\n    \"Замініть теги версій дій (наприклад, v4.2.2) на їх повні SHA-хеші для забезпече"
+    },
+    {
+      "t": 14.28,
+      "author": "gha_team",
+      "node": "gate@2",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 16.58,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@3",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-apply.yml\",\n  \"workflow_yaml\": \"name: Terraform Apply\\n\\non:\\n  workflow_dispatch:\\n    inputs:\\n      environment:\\n        description: \\\"Середовище для розгортання\\\"\\n        required: true\\n        default: \\\"dev\\\"\\n        type: choice\\n        options:\\n          - "
+    },
+    {
+      "t": 16.58,
+      "author": "gha_team",
+      "node": "yaml_check@3",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 17.75,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@3",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутнє кешування директорії плагінів Terraform між запусками.\",\n      \"recommendation\": \"Використовуйте actions/cache для збереження $TF_PLUGIN_CACHE_DIR, щоб уникнути повторного завантаження провай"
+    },
+    {
+      "t": 17.91,
+      "author": "security_reviewer",
+      "node": "security_reviewer@3",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": false,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"medium\",\n      \"issue\": \"Робочий процес використовує 'permissions: read-all' на верхньому рівні, але потім перевизначає їх у задачі, що є надлишковим та потенційно небезпечним, якщо пр"
+    },
+    {
+      "t": 17.91,
+      "author": "gha_team",
+      "node": "reviews@3",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 19.06,
+      "author": "devops_lead",
+      "node": "devops_lead@3",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Видаліть 'permissions: read-all' на рівні робочого процесу та вкажіть мінімально необхідні права (contents: read, id-token: write) безпосередньо у завданні.\",\n    \"Додайте використання 'actions/cache' для директорії $TF_PLUGIN_CACHE_DIR, щоб мінімізуват"
+    },
+    {
+      "t": 19.06,
+      "author": "gha_team",
+      "node": "gate@3",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 19.06,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `terraform-apply.yml`\n\nЗапит: Вручну запускати terraform apply для середовища, яке обирають зі списку dev, staging, prod.\n\n## Workflow\n```yaml\nname: Terraform Apply\n\non:\n  workflow_dispatch:\n    inputs:\n      environment:\n        description: \"Середовище для розгортання\"\n        required:"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "id": "T1-2",
+  "kind": "team",
+  "text": "Для кожного pull request виконувати terraform fmt -check, terraform validate і terraform plan у каталозі envs/staging.",
+  "run_id": "696276b7752f",
+  "llm_calls": {
+    "pipeline_writer": 2,
+    "security_reviewer": 2,
+    "cost_reviewer": 2,
+    "devops_lead": 2
+  },
+  "tokens": 11471,
+  "seconds": 9.44,
+  "stop_reason": "approved",
+  "drafts": 2,
+  "kb_sources": [
+    "Цикл роботи Terraform#Як цикл працює в команді",
+    "Оцінка вартості до застосування#Де ставити перевірку вартості",
+    "Цикл роботи Terraform#Що роблять plan і apply",
+    "Середовища dev, staging і prod#Як просувати зміну від dev до prod"
+  ],
+  "file_name": "terraform-staging.yml",
+  "workflow": "name: Terraform Staging Pipeline\non:\n  pull_request:\n    paths:\n      - 'envs/staging/**'\n      - 'modules/**'\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\njobs:\n  terraform:\n    runs-on: ubuntu-latest\n    permissions: {}\n    timeout-minutes: 15\n    defaults:\n      run:\n        working-directory: envs/staging\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n        with:\n          terraform_version: 1.7.0\n      - name: Cache terraform files\n        uses: actions/cache@v4\n        with:\n          path: envs/staging/.terraform\n          key: ${{ runner.os }}-terraform-${{ hashFiles('envs/staging/.terraform.lock.hcl') }}\n      - name: Configure AWS Credentials\n        uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}\n          aws-region: us-east-1\n      - name: Terraform Init\n        run: terraform init\n      - name: Terraform Format Check\n        run: terraform fmt -check\n      - name: Terraform Validate\n        run: terraform validate\n      - name: Terraform Plan\n        run: terraform plan\n",
+  "report": "# Workflow `terraform-staging.yml`\n\nЗапит: Для кожного pull request виконувати terraform fmt -check, terraform validate і terraform plan у каталозі envs/staging.\n\n## Workflow\n```yaml\nname: Terraform Staging Pipeline\non:\n  pull_request:\n    paths:\n      - 'envs/staging/**'\n      - 'modules/**'\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\njobs:\n  terraform:\n    runs-on: ubuntu-latest\n    permissions: {}\n    timeout-minutes: 15\n    defaults:\n      run:\n        working-directory: envs/staging\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n        with:\n          terraform_version: 1.7.0\n      - name: Cache terraform files\n        uses: actions/cache@v4\n        with:\n          path: envs/staging/.terraform\n          key: ${{ runner.os }}-terraform-${{ hashFiles('envs/staging/.terraform.lock.hcl') }}\n      - name: Configure AWS Credentials\n        uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}\n          aws-region: us-east-1\n      - name: Terraform Init\n        run: terraform init\n      - name: Terraform Format Check\n        run: terraform fmt -check\n      - name: Terraform Validate\n        run: terraform validate\n      - name: Terraform Plan\n        run: terraform plan\n```\n\n## Рішення автора\n- [[Цикл роботи Terraform#Як цикл працює в команді]]: Реалізовано перевірку плану в рамках pull request для забезпечення прозорості змін.\n- Використано OIDC для автентифікації з AWS, що відповідає сучасним стандартам безпеки замість довготривалих секретних ключів.\n- Додано кешування через actions/cache для пришвидшення ініціалізації Terraform, що зменшує навантаження та витрати ресурсів.\n- Налаштовано concurrency для автоматичного скасування застарілих запусків при нових комітах у той самий PR.\n- Встановлено права доступу GITHUB_TOKEN на порожній об'єкт {} для дотримання принципу найменших привілеїв.\n\n## Припущення\n- Репозиторій використовує віддалений бекенд (S3/DynamoDB) для стану Terraform, налаштований у файлі конфігурації.\n- Роль AWS, вказана в секретах, має всі необхідні права для виконання плану Terraform у середовищі staging.\n- Структура проекту передбачає наявність коду в каталозі envs/staging та спільних модулів у каталозі modules/.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: так; кеш: так\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використання дій (actions) без вказання версії тегу або фіксованого хешу (SHA). → Закріпіть версії дій, наприклад: actions/checkout@v4.1.7 або hashicorp/setup-terraform@v3.1.0, щоб запобігти автоматичному завантаженню потенційно шкідливих оновлень.\n\n## Вартість (оцінка 3 хв на запуск)\n- **medium**: Відсутність кешування плагінів Terraform (plugin cache) змушує workflow завантажувати провайдери при кожному запуску. → Використовуйте налаштування TF_PLUGIN_CACHE_DIR у змінних оточення та кешуйте відповідну директорію для суттєвого прискорення команди terraform init.\n- **low**: Виконання terraform plan відбувається незалежно від того, чи змінилися лише конфігураційні файли чи також допоміжні модулі. → Використовуйте дії типу 'tj-actions/changed-files' для умовного виконання плану лише якщо критичні файли Terraform зазнали змін.\n- **low**: Команда terraform init запускається без параметрів, що може спричинити повторне завантаження всіх залежностей. → Додайте параметр -input=false для пропуску інтерактивних запитів та використовуйте -upgrade лише при необхідності оновлення версій провайдерів.\n\n## Рішення\nAPPROVE після 2 чернеток (причина зупинки: approved).",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.33,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.37,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-staging-ci.yml\",\n  \"workflow_yaml\": \"name: Terraform Staging CI\\non:\\n  pull_request:\\n    types: [opened, synchronize, reopened]\\npermissions:\\n  contents: read\\njobs:\\n  terraform-check:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 10\\n    defaults:\\n      run:\\n  "
+    },
+    {
+      "t": 2.37,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 3.44,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"medium\",\n      \"issue\": \"Токен GITHUB_TOKEN має рівень доступу read для всього репозиторію, але для виконання terraform plan на pull request зазвичай не потрібен доступ до вмісту репози"
+    },
+    {
+      "t": 3.93,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 3,\n  \"findings\": [\n    {\n      \"impact\": \"high\",\n      \"issue\": \"Кожний запуск завантажує та ініціалізує провайдери Terraform з нуля.\",\n      \"recommendation\": \"Використовуйте actions/cache для кешування директорії .terraform, щоб скоротити час на завантаження провай"
+    },
+    {
+      "t": 3.93,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 4.96,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Implement actions/cache to cache the .terraform directory as recommended in the cost review to address high-impact performance issues.\",\n    \"Configure concurrency at the workflow level with cancel-in-progress: true to avoid unnecessary runs on consecut"
+    },
+    {
+      "t": 4.96,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 7.18,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-staging.yml\",\n  \"workflow_yaml\": \"name: Terraform Staging Pipeline\\non:\\n  pull_request:\\n    paths:\\n      - 'envs/staging/**'\\n      - 'modules/**'\\nconcurrency:\\n  group: ${{ github.workflow }}-${{ github.ref }}\\n  cancel-in-progress: true\\njobs:\\n  terraform:\\n    run"
+    },
+    {
+      "t": 7.19,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 7.99,
+      "author": "security_reviewer",
+      "node": "security_reviewer@2",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання дій (actions) без вказання версії тегу або фіксованого хешу (SHA).\",\n      \"recommendation\": \"Закріпіть версії дій, наприклад: actions/checkout@v4"
+    },
+    {
+      "t": 8.47,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@2",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 3,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутність кешування плагінів Terraform (plugin cache) змушує workflow завантажувати провайдери при кожному запуску.\",\n      \"recommendation\": \"Використовуйте налаштування TF_PLUGIN_CACHE_DIR у змінн"
+    },
+    {
+      "t": 8.48,
+      "author": "gha_team",
+      "node": "reviews@2",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 9.43,
+      "author": "devops_lead",
+      "node": "devops_lead@2",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Закріпіть версії всіх GitHub Actions (наприклад, v4.1.7 замість v4) для забезпечення безпеки ланцюга постачання.\",\n    \"Налаштуйте змінну оточення TF_PLUGIN_CACHE_DIR та кешування директорії плагінів для оптимізації часу виконання terraform init.\",\n   "
+    },
+    {
+      "t": 9.44,
+      "author": "gha_team",
+      "node": "gate@2",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 9.44,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `terraform-staging.yml`\n\nЗапит: Для кожного pull request виконувати terraform fmt -check, terraform validate і terraform plan у каталозі envs/staging.\n\n## Workflow\n```yaml\nname: Terraform Staging Pipeline\non:\n  pull_request:\n    paths:\n      - 'envs/staging/**'\n      - 'modules/**'\nconcur"
+    }
+  ]
+}

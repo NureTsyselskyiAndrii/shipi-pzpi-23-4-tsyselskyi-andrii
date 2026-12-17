@@ -1,0 +1,51 @@
+{
+  "id": "A5",
+  "kind": "ask",
+  "text": "Як налаштувати Helm-чарт для Kubernetes?",
+  "run_id": "0645c6f21c85",
+  "llm_calls": {
+    "kb_assistant": 3
+  },
+  "tokens": 1290,
+  "seconds": 2.34,
+  "answer": "На жаль, у нашій базі знань немає інформації щодо налаштування Helm-чартів для Kubernetes.",
+  "sources": [],
+  "invalid_citations": [],
+  "trace": [
+    {
+      "t": 0.81,
+      "author": "kb_assistant",
+      "node": "kb_assistant@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 1.14,
+      "author": "kb_assistant",
+      "node": "kb_assistant@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 1.65,
+      "author": "kb_assistant",
+      "node": "kb_assistant@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 1.92,
+      "author": "kb_assistant",
+      "node": "kb_assistant@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.34,
+      "author": "kb_assistant",
+      "node": "kb_assistant@1",
+      "route": null,
+      "text": "На жаль, у нашій базі знань немає інформації щодо налаштування Helm-чартів для Kubernetes."
+    }
+  ]
+}

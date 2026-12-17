@@ -1,0 +1,195 @@
+{
+  "id": "N1",
+  "kind": "team",
+  "text": "Для кожного pull request перевіряти, що в коді Terraform немає секретів, і завершувати workflow помилкою, якщо секрет знайдено.",
+  "run_id": "634346bdddf5",
+  "llm_calls": {
+    "pipeline_writer": 3,
+    "security_reviewer": 3,
+    "cost_reviewer": 3,
+    "devops_lead": 3
+  },
+  "tokens": 14710,
+  "seconds": 15.34,
+  "stop_reason": "max_drafts",
+  "drafts": 3,
+  "kb_sources": [
+    "Секрети в Terraform#Які правила діють завжди",
+    "Секрети в Terraform#Секрети в Terraform",
+    "Оцінка вартості до застосування#Де ставити перевірку вартості",
+    "Цикл роботи Terraform#Як цикл працює в команді"
+  ],
+  "file_name": "terraform-secret-scan.yml",
+  "workflow": "name: Terraform Secret Scan\non:\n  pull_request:\n    paths:\n      - '**/*.tf'\npermissions:\n  contents: read\njobs:\n  gitleaks:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    permissions: none\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 2\n      - name: Gitleaks Scan\n        uses: gitleaks/gitleaks-action@v2.12.0\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n",
+  "report": "# Workflow `terraform-secret-scan.yml`\n\nЗапит: Для кожного pull request перевіряти, що в коді Terraform немає секретів, і завершувати workflow помилкою, якщо секрет знайдено.\n\n## Workflow\n```yaml\nname: Terraform Secret Scan\non:\n  pull_request:\n    paths:\n      - '**/*.tf'\npermissions:\n  contents: read\njobs:\n  gitleaks:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    permissions: none\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 2\n      - name: Gitleaks Scan\n        uses: gitleaks/gitleaks-action@v2.12.0\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n```\n\n## Рішення автора\n- Використано [[Секрети в Terraform#Секрети в Terraform]] для обґрунтування необхідності сканування на наявність секретів.\n- Додано тригер pull_request з фільтром paths для файлів *.tf, щоб оптимізувати запуск згідно з фідбеком.\n- Встановлено fetch-depth: 2 у кроці checkout для зменшення обсягу даних, що завантажуються.\n- Налаштовано permissions: none на рівні job для забезпечення найменших привілеїв.\n- Використано перевірений action gitleaks/gitleaks-action@v2.12.0 для автоматизації виявлення секретів.\n\n## Припущення\n- Репозиторій містить файли Terraform з розширенням .tf.\n- Використання Gitleaks є стандартом компанії для перевірки наявності секретів у коді.\n- Секрети, які мають бути виключені з перевірки, додаються до файлу .gitleaksignore у корені репозиторію.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 2 з 2\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **low** (permissions): Хоча на рівні job встановлено permissions: none, краще явно вказати необхідні права для кроків, якщо вони будуть додані в майбутньому. → Залиште permissions: none, якщо жоден крок не потребує доступу до GitHub API, або видаліть GITHUB_TOKEN з оточення, якщо він не використовується action-ом.\n- **medium** (secrets): Змінна GITHUB_TOKEN передається у крок Gitleaks Scan, хоча сканування локальних файлів у pull_request не потребує автентифікації до GitHub API. → Видаліть рядок 'GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}' з блоку env, щоб дотримуватися принципу мінімальних привілеїв.\n\n## Вартість (оцінка 1 хв на запуск)\n- **medium**: Відсутність налаштування concurrency для поточного workflow. → Додати concurrency з параметром cancel-in-progress: true, щоб скасування застарілих PR-запитів звільняло хвилини runner'а.\n- **low**: GitHub Actions завантажує всю історію репозиторію через checkout, навіть при обмеженні fetch-depth. → Встановити fetch-depth: 1, оскільки для сканування нових комітів у рамках PR достатньо мінімального вмісту.\n\n## Рішення\nREVISE після 3 чернеток (причина зупинки: max_drafts).\n\nНевиконані зауваження:\n- Видаліть GITHUB_TOKEN з блоку env кроку Gitleaks Scan, оскільки він не є необхідним для сканування.\n- Додайте concurrency з налаштуванням cancel-in-progress: true, щоб запобігти марному використанню ресурсів при частих оновленнях pull request.\n- Змініть fetch-depth на 1 у кроці checkout, оскільки для базового сканування поточного стану файлів цього достатньо.\n\nПорушення детермінованої перевірки:\n- Job gitleaks: недійсне значення permissions: none.",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.57,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.9,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-secret-scan.yml\",\n  \"workflow_yaml\": \"name: Terraform Secret Scan\\non:\\n  pull_request:\\n    types: [opened, synchronize, reopened]\\npermissions:\\n  contents: read\\njobs:\\n  scan-secrets:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 5\\n    steps:\\n      - name: Check"
+    },
+    {
+      "t": 2.9,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 4.41,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"medium\",\n      \"issue\": \"Хоча права доступу GITHUB_TOKEN обмежені до contents: read, за замовчуванням автоматично надані дозволи можуть бути зайвими.\",\n      \"recommendation\": \"Додайте "
+    },
+    {
+      "t": 4.47,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"high\",\n      \"issue\": \"Кожен пуш у pull request запускає нову перевірку, навіть якщо попередня не завершилася.\",\n      \"recommendation\": \"Додайте concurrency: group: ${{ github.workflow }}-${{ github.event.pull_request.number"
+    },
+    {
+      "t": 4.47,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 6.17,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Додайте блок concurrency у workflow для автоматичного скасування попередніх перевірок, що не завершилися, в межах одного pull request.\",\n    \"Встановіть явну директиву permissions: contents: read для рівня job, щоб підтвердити мінімально необхідні права"
+    },
+    {
+      "t": 6.17,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 8.4,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-secret-scan.yml\",\n  \"workflow_yaml\": \"name: Terraform Secret Scan\\non:\\n  pull_request:\\n    types: [opened, synchronize, reopened]\\n\\nconcurrency:\\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}\\n  cancel-in-progress: true\\n\\njobs:\\n  secret-scan"
+    },
+    {
+      "t": 8.4,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 9.68,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@2",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 1,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Використання fetch-depth: 0 завантажує всю історію репозиторію, що споживає додатковий час мережі.\",\n      \"recommendation\": \"Змініть fetch-depth на 2, оскільки ви скануєте лише останній коміт, що зна"
+    },
+    {
+      "t": 10.06,
+      "author": "security_reviewer",
+      "node": "security_reviewer@2",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"low\",\n      \"issue\": \"Хоча permissions встановлено, вони не є максимально обмеженими (відсутня явна інструкція permissions: none).\",\n      \"recommendation\": \"Додайте explicit permission"
+    },
+    {
+      "t": 10.06,
+      "author": "gha_team",
+      "node": "reviews@2",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 11.3,
+      "author": "devops_lead",
+      "node": "devops_lead@2",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Змініть fetch-depth на 2 у кроці actions/checkout для оптимізації швидкості клонування.\",\n    \"Видаліть GITHUB_TOKEN із секції env у кроці Gitleaks Scan, оскільки він не є необхідним для локального сканування.\",\n    \"Налаштуйте фільтр paths для події pu"
+    },
+    {
+      "t": 11.3,
+      "author": "gha_team",
+      "node": "gate@2",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 13.23,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@3",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-secret-scan.yml\",\n  \"workflow_yaml\": \"name: Terraform Secret Scan\\non:\\n  pull_request:\\n    paths:\\n      - '**/*.tf'\\npermissions:\\n  contents: read\\njobs:\\n  gitleaks:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 5\\n    permissions: none\\n    steps:\\n      - name:"
+    },
+    {
+      "t": 13.24,
+      "author": "gha_team",
+      "node": "yaml_check@3",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 14.29,
+      "author": "security_reviewer",
+      "node": "security_reviewer@3",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"low\",\n      \"issue\": \"Хоча на рівні job встановлено permissions: none, краще явно вказати необхідні права для кроків, якщо вони будуть додані в майбутньому.\",\n      \"recommendation\": \"З"
+    },
+    {
+      "t": 14.45,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@3",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 1,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутність налаштування concurrency для поточного workflow.\",\n      \"recommendation\": \"Додати concurrency з параметром cancel-in-progress: true, щоб скасування застарілих PR-запитів звільняло хвилини"
+    },
+    {
+      "t": 14.45,
+      "author": "gha_team",
+      "node": "reviews@3",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 15.34,
+      "author": "devops_lead",
+      "node": "devops_lead@3",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Видаліть GITHUB_TOKEN з блоку env кроку Gitleaks Scan, оскільки він не є необхідним для сканування.\",\n    \"Додайте concurrency з налаштуванням cancel-in-progress: true, щоб запобігти марному використанню ресурсів при частих оновленнях pull request.\",\n  "
+    },
+    {
+      "t": 15.34,
+      "author": "gha_team",
+      "node": "gate@3",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 15.34,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `terraform-secret-scan.yml`\n\nЗапит: Для кожного pull request перевіряти, що в коді Terraform немає секретів, і завершувати workflow помилкою, якщо секрет знайдено.\n\n## Workflow\n```yaml\nname: Terraform Secret Scan\non:\n  pull_request:\n    paths:\n      - '**/*.tf'\npermissions:\n  contents: re"
+    }
+  ]
+}

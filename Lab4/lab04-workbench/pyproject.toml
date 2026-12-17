@@ -1,0 +1,43 @@
+[project]
+name = "lab04-workbench"
+version = "1.0.0"
+description = "ЛР 4, варіант 15: робоче місце DevOps-інженера (база знань ЛР 2 + команда агентів ЛР 3, workflow GitHub Actions)"
+readme = "README.md"
+authors = [{ name = "Tsyselskyi A. O." }]
+requires-python = ">=3.12"
+dependencies = [
+    "chromadb>=1.5.9",
+    "google-adk>=2.0.0,<3.0.0",
+    "pandas>=3.1.2",
+    "python-dotenv>=1.2.4",
+    "python-frontmatter>=1.3.0",
+    "pyyaml>=6.0.4",
+    "streamlit>=1.68.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+package = false            # застосунок, а не бібліотека: пакет не збирається
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+ignore = [
+    # Українські тексти (інтерфейс, звіти, коментарі): кирилиця - не помилка
+    "RUF001", "RUF002", "RUF003",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "kb", "workbench", "eval", "tests"]

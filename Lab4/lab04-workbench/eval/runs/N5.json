@@ -1,0 +1,195 @@
+{
+  "id": "N5",
+  "kind": "team",
+  "text": "Для кожного pull request виконувати terraform test для модулів у каталозі modules.",
+  "run_id": "a1fa2038ec78",
+  "llm_calls": {
+    "pipeline_writer": 3,
+    "security_reviewer": 3,
+    "cost_reviewer": 3,
+    "devops_lead": 3
+  },
+  "tokens": 18149,
+  "seconds": 15.26,
+  "stop_reason": "max_drafts",
+  "drafts": 3,
+  "kb_sources": [
+    "Цикл роботи Terraform#Як цикл працює в команді",
+    "Середовища dev, staging і prod#Як просувати зміну від dev до prod",
+    "Оцінка вартості до застосування#Де ставити перевірку вартості",
+    "Модулі Terraform#З чого складається модуль"
+  ],
+  "file_name": "terraform-test.yml",
+  "workflow": "name: Terraform Module Test\non:\n  pull_request:\n    types: [opened, synchronize, reopened]\npermissions:\n  contents: read\njobs:\n  list-modules:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    outputs:\n      matrix: ${{ steps.set-matrix.outputs.matrix }}\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - id: set-matrix\n        run: |\n          CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)\n          MODULES=$(echo \"$CHANGED_FILES\" | grep '^modules/' | cut -d/ -f1,2 | sort -u | jq -R . | jq -s -c .)\n          echo \"matrix=$MODULES\" >> $GITHUB_OUTPUT\n  test-modules:\n    needs: list-modules\n    if: ${{ needs.list-modules.outputs.matrix != '[]' }}\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    strategy:\n      matrix:\n        module: ${{ fromJson(needs.list-modules.outputs.matrix) }}\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 1\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n        with:\n          terraform_version: 1.9.0\n      - name: Cache dependencies\n        uses: actions/cache@v4\n        with:\n          path: \"${{ matrix.module }}/.terraform\"\n          key: ${{ runner.os }}-terraform-${{ hashFiles('**/terraform.lock.hcl') }}\n      - name: Run Terraform Test\n        run: |\n          cd \"${{ matrix.module }}\"\n          terraform init\n          terraform test\n",
+  "report": "# Workflow `terraform-test.yml`\n\nЗапит: Для кожного pull request виконувати terraform test для модулів у каталозі modules.\n\n## Workflow\n```yaml\nname: Terraform Module Test\non:\n  pull_request:\n    types: [opened, synchronize, reopened]\npermissions:\n  contents: read\njobs:\n  list-modules:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    outputs:\n      matrix: ${{ steps.set-matrix.outputs.matrix }}\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - id: set-matrix\n        run: |\n          CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)\n          MODULES=$(echo \"$CHANGED_FILES\" | grep '^modules/' | cut -d/ -f1,2 | sort -u | jq -R . | jq -s -c .)\n          echo \"matrix=$MODULES\" >> $GITHUB_OUTPUT\n  test-modules:\n    needs: list-modules\n    if: ${{ needs.list-modules.outputs.matrix != '[]' }}\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    strategy:\n      matrix:\n        module: ${{ fromJson(needs.list-modules.outputs.matrix) }}\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 1\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n        with:\n          terraform_version: 1.9.0\n      - name: Cache dependencies\n        uses: actions/cache@v4\n        with:\n          path: \"${{ matrix.module }}/.terraform\"\n          key: ${{ runner.os }}-terraform-${{ hashFiles('**/terraform.lock.hcl') }}\n      - name: Run Terraform Test\n        run: |\n          cd \"${{ matrix.module }}\"\n          terraform init\n          terraform test\n```\n\n## Рішення автора\n- Використано strategy matrix для паралельного виконання тестів лише для змінених модулів, що відповідає вимозі оптимізації.\n- Застосовано git diff між поточною гілкою та base_ref для виявлення лише тих модулів, що зазнали змін.\n- Забезпечено безпечне виконання команди cd шляхом використання подвійних лапок навколо '${{ matrix.module }}'.\n- Використано кешування на основі хешу terraform.lock.hcl для прискорення процесу виконання тестів.\n- Мінімізовано обсяг завантаження репозиторію через налаштування fetch-depth.\n- Дотримано принципу найменших привілеїв: permissions встановлено лише на читання (contents: read).\n\n## Припущення\n- У репозиторії налаштована структура каталогів, де модулі знаходяться безпосередньо у папці modules/ (наприклад, modules/my-module).\n- Кожен модуль у каталозі modules/ містить коректні конфігурації для terraform test.\n- Для роботи `git diff` доступна історія вихідної гілки (base_ref).\n- Інструмент `jq` доступний у середовищі виконання GitHub Actions.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 2; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: так\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (script_injection): Використання GitHub context змінної github.base_ref безпосередньо у команді оболонки може бути небезпечним, якщо ім'я гілки містить спеціальні символи. → Використовуйте змінні середовища для передачі значень у скрипти (env: BASE_REF: ${{ github.base_ref }}) замість прямого підстановлення у рядок команди.\n\n## Вартість (оцінка 15 хв на запуск)\n- **high**: Відсутність налаштування concurrency призводить до того, що старі незавершені запуски споживають хвилини разом з новими при кожному коміті. → Додайте `concurrency: group: ${{ github.workflow }}-${{ github.head_ref }}, cancel-in-progress: true` на рівні workflow.\n- **medium**: Кеш для .terraform використовує шлях, що базується на змінні оточення, але може бути неефективним при частих змінах lock-файлу. → Використовуйте `actions/setup-terraform` з параметром `terraform_wrapper: false` та переконайтеся, що ключ кешування враховує специфіку кожного модуля.\n- **medium**: Кожен `test-modules` запуск виконує `terraform init`, що вимагає завантаження провайдерів з мережі. → Використовуйте `plugin_cache_dir` для кешування провайдерів між запусками, щоб мінімізувати звернення до Terraform Registry.\n- **low**: Використання `ubuntu-latest` (який часто оновлюється) може призводити до непередбачуваної тривалості підготовки середовища. → Використовуйте конкретну версію образу (наприклад, ubuntu-22.04) для стабілізації часу запуску раннера.\n\n## Рішення\nREVISE після 3 чернеток (причина зупинки: max_drafts).\n\nНевиконані зауваження:\n- Додайте конфігурацію concurrency на рівні workflow, щоб скасовувати попередні запуски при надходженні нових комітів.\n- Передавайте значення github.base_ref через змінні оточення (env), щоб уникнути ризику ін'єкції в команді git diff.\n- Налаштуйте plugin_cache_dir для кешування провайдерів Terraform, щоб зменшити витрати мережевого трафіку та час виконання terraform init.\n- Використовуйте стабільну версію раннера (наприклад, ubuntu-22.04) замість ubuntu-latest для забезпечення стабільності середовища.\n- Оптимізуйте ключ кешування для каталогу .terraform, додавши шлях до конкретного модуля, щоб уникнути конфліктів між кешами різних модулів.",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.34,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 1.94,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-test.yml\",\n  \"workflow_yaml\": \"name: Terraform Module Tests\\non:\\n  pull_request:\\n    types: [opened, synchronize, reopened]\\n\\npermissions:\\n  contents: read\\n\\njobs:\\n  test-modules:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 15\\n    steps:\\n      - name: Checko"
+    },
+    {
+      "t": 1.94,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 2.72,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": []\n}"
+    },
+    {
+      "t": 3.15,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"high\",\n      \"issue\": \"The current script runs all tests sequentially in a single job, which increases the total duration linearly.\",\n      \"recommendation\": \"Use a matrix strategy with paths filter to run tests for each modu"
+    },
+    {
+      "t": 3.15,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 4.36,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Використайте матрицю (strategy.matrix) для запуску тестів окремих модулів паралельно, щоб уникнути лінійного збільшення часу виконання.\",\n    \"Налаштуйте кешування провайдерів (plugin-cache) у setup-terraform, щоб зменшити витрати на мережеві запити під"
+    },
+    {
+      "t": 4.36,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 6.93,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-tests.yml\",\n  \"workflow_yaml\": \"name: Terraform Module Tests\\non: pull_request\\nconcurrency:\\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}\\n  cancel-in-progress: true\\npermissions:\\n  contents: read\\njobs:\\n  list-modules:\\n    runs-on: ubuntu-l"
+    },
+    {
+      "t": 6.93,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 8.13,
+      "author": "security_reviewer",
+      "node": "security_reviewer@2",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"script_injection\",\n      \"severity\": \"medium\",\n      \"issue\": \"Змінна ${{ matrix.module }} безпосередньо використовується в команді cd, що може призвести до ін'єкції команд, якщо назви каталогів у 'modules' містять спе"
+    },
+    {
+      "t": 8.63,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@2",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 10,\n  \"findings\": [\n    {\n      \"impact\": \"high\",\n      \"issue\": \"Запуск тестів для всіх модулів при кожному pull request, навіть якщо зміни торкнулися лише одного з них.\",\n      \"recommendation\": \"Модифікуйте логіку list-modules, щоб повертати в матрицю лише ті моду"
+    },
+    {
+      "t": 8.63,
+      "author": "gha_team",
+      "node": "reviews@2",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 9.99,
+      "author": "devops_lead",
+      "node": "devops_lead@2",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Оптимізуйте логіку list-modules так, щоб повертати в матрицю лише ті модулі, у яких було зафіксовано зміни, замість запуску тестів для всіх модулів одночасно.\",\n    \"Використовуйте подвійні лапки навколо '${{ matrix.module }}' у команді cd для запобіган"
+    },
+    {
+      "t": 9.99,
+      "author": "gha_team",
+      "node": "gate@2",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 12.53,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@3",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-test.yml\",\n  \"workflow_yaml\": \"name: Terraform Module Test\\non:\\n  pull_request:\\n    types: [opened, synchronize, reopened]\\npermissions:\\n  contents: read\\njobs:\\n  list-modules:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 5\\n    outputs:\\n      matrix: ${{ steps."
+    },
+    {
+      "t": 12.53,
+      "author": "gha_team",
+      "node": "yaml_check@3",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 13.74,
+      "author": "security_reviewer",
+      "node": "security_reviewer@3",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"script_injection\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання GitHub context змінної github.base_ref безпосередньо у команді оболонки може бути небезпечним, якщо ім'я гілки містить спеціальні символи.\",\n "
+    },
+    {
+      "t": 14.15,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@3",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 15,\n  \"findings\": [\n    {\n      \"impact\": \"high\",\n      \"issue\": \"Відсутність налаштування concurrency призводить до того, що старі незавершені запуски споживають хвилини разом з новими при кожному коміті.\",\n      \"recommendation\": \"Додайте `concurrency: group: ${{ g"
+    },
+    {
+      "t": 14.15,
+      "author": "gha_team",
+      "node": "reviews@3",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 15.26,
+      "author": "devops_lead",
+      "node": "devops_lead@3",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Додайте конфігурацію concurrency на рівні workflow, щоб скасовувати попередні запуски при надходженні нових комітів.\",\n    \"Передавайте значення github.base_ref через змінні оточення (env), щоб уникнути ризику ін'єкції в команді git diff.\",\n    \"Налашту"
+    },
+    {
+      "t": 15.26,
+      "author": "gha_team",
+      "node": "gate@3",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 15.26,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `terraform-test.yml`\n\nЗапит: Для кожного pull request виконувати terraform test для модулів у каталозі modules.\n\n## Workflow\n```yaml\nname: Terraform Module Test\non:\n  pull_request:\n    types: [opened, synchronize, reopened]\npermissions:\n  contents: read\njobs:\n  list-modules:\n    runs-on: "
+    }
+  ]
+}

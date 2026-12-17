@@ -1,0 +1,106 @@
+{
+  "id": "N4",
+  "kind": "team",
+  "text": "Після злиття в main розгортати статичний сайт довідки з каталогу site на GitHub Pages.",
+  "run_id": "9f4cf566ed42",
+  "llm_calls": {
+    "pipeline_writer": 2,
+    "security_reviewer": 1,
+    "cost_reviewer": 1,
+    "devops_lead": 1
+  },
+  "tokens": 4103,
+  "seconds": 6.74,
+  "stop_reason": "approved",
+  "drafts": 2,
+  "kb_sources": [],
+  "file_name": "deploy-docs.yml",
+  "workflow": "name: Deploy Docs to GitHub Pages\non:\n  push:\n    branches:\n      - main\npermissions:\n  contents: read\n  pages: write\n  id-token: write\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    environment: \n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Setup Pages\n        uses: actions/configure-pages@v5\n      - name: Upload site artifact\n        uses: actions/upload-pages-artifact@v3\n        with:\n          path: 'site/'\n      - name: Deploy to GitHub Pages\n        id: deployment\n        uses: actions/deploy-pages@v4\n",
+  "report": "# Workflow `deploy-docs.yml`\n\nЗапит: Після злиття в main розгортати статичний сайт довідки з каталогу site на GitHub Pages.\n\n## Workflow\n```yaml\nname: Deploy Docs to GitHub Pages\non:\n  push:\n    branches:\n      - main\npermissions:\n  contents: read\n  pages: write\n  id-token: write\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    environment: \n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    timeout-minutes: 10\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Setup Pages\n        uses: actions/configure-pages@v5\n      - name: Upload site artifact\n        uses: actions/upload-pages-artifact@v3\n        with:\n          path: 'site/'\n      - name: Deploy to GitHub Pages\n        id: deployment\n        uses: actions/deploy-pages@v4\n```\n\n## Рішення автора\n- Тригер налаштовано на подію push до гілки main згідно з вимогою розгортання після злиття.\n- Використано дії actions/checkout@v4, actions/configure-pages@v5, actions/upload-pages-artifact@v3 та actions/deploy-pages@v4 для стабільності.\n- Додано поле environment для job deploy, оскільки це обов'язкова вимога для actions/deploy-pages.\n- Встановлено мінімальні права доступу GITHUB_TOKEN для безпеки.\n- Для кожного завдання визначено timeout-minutes: 10.\n\n## Припущення\n- Каталог 'site' існує у кореневій директорії репозиторію.\n- Статичний сайт у 'site' не потребує додаткового етапу збірки (build).\n- GitHub Pages у налаштуваннях репозиторію вже активовано для використання з GitHub Actions.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 4 з 4\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n\n## Вартість (оцінка 2 хв на запуск)\n- **low**: Відсутність налаштування concurrency для поточних запусків. → Додайте `concurrency: group: pages, cancel-in-progress: true` на рівні робочого процесу, щоб автоматично скасовувати попередні запуски, якщо з'явився новий commit у main.\n\n## Рішення\nAPPROVE після 2 чернеток (причина зупинки: approved).",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.31,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.09,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"deploy-docs.yml\",\n  \"workflow_yaml\": \"name: Deploy Docs to Pages\\non:\\n  push:\\n    branches:\\n      - main\\npermissions:\\n  contents: read\\n  pages: write\\n  id-token: write\\njobs:\\n  deploy:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 10\\n    steps:\\n      - name: Checkout "
+    },
+    {
+      "t": 2.09,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "fix",
+      "text": ""
+    },
+    {
+      "t": 3.87,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"deploy-docs.yml\",\n  \"workflow_yaml\": \"name: Deploy Docs to GitHub Pages\\non:\\n  push:\\n    branches:\\n      - main\\npermissions:\\n  contents: read\\n  pages: write\\n  id-token: write\\njobs:\\n  deploy:\\n    runs-on: ubuntu-latest\\n    environment: \\n      name: github-pages\\n      ur"
+    },
+    {
+      "t": 3.88,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 4.77,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": []\n}"
+    },
+    {
+      "t": 5.53,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"low\",\n      \"issue\": \"Відсутність налаштування concurrency для поточних запусків.\",\n      \"recommendation\": \"Додайте `concurrency: group: pages, cancel-in-progress: true` на рівні робочого процесу, щоб автоматично скасовувати"
+    },
+    {
+      "t": 5.54,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 6.74,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Рекомендується додати блок `concurrency` до робочого процесу, щоб автоматично скасовувати попередні запуски при надходженні нового коміту в гілку main.\",\n    \"Налаштування виглядає коректним і відповідає всім вимогам безпеки та функціональності.\"\n  ]\n}"
+    },
+    {
+      "t": 6.74,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 6.74,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `deploy-docs.yml`\n\nЗапит: Після злиття в main розгортати статичний сайт довідки з каталогу site на GitHub Pages.\n\n## Workflow\n```yaml\nname: Deploy Docs to GitHub Pages\non:\n  push:\n    branches:\n      - main\npermissions:\n  contents: read\n  pages: write\n  id-token: write\njobs:\n  deploy:\n   "
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "T5",
+  "kind": "team",
+  "text": "Після створення тегу v* зібрати Docker-образ сервісу електронної черги і опублікувати його в GitHub Container Registry.",
+  "run_id": "76ca98cf571f",
+  "llm_calls": {
+    "pipeline_writer": 1,
+    "cost_reviewer": 1,
+    "security_reviewer": 1,
+    "devops_lead": 1
+  },
+  "tokens": 3760,
+  "seconds": 4.36,
+  "stop_reason": "approved",
+  "drafts": 1,
+  "kb_sources": [],
+  "file_name": "publish-docker.yml",
+  "workflow": "name: Build and Push Docker Image\n\non:\n  push:\n    tags:\n      - 'v*'\n\npermissions:\n  contents: read\n  packages: write\n\njobs:\n  build-and-push:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n\n      - name: Login to GitHub Container Registry\n        uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n\n      - name: Build and push Docker image\n        uses: docker/build-push-action@v5\n        with:\n          context: .\n          push: true\n          tags: ghcr.io/${{ github.repository }}/queue-service:${{ github.ref_name }}\n",
+  "report": "# Workflow `publish-docker.yml`\n\nЗапит: Після створення тегу v* зібрати Docker-образ сервісу електронної черги і опублікувати його в GitHub Container Registry.\n\n## Workflow\n```yaml\nname: Build and Push Docker Image\n\non:\n  push:\n    tags:\n      - 'v*'\n\npermissions:\n  contents: read\n  packages: write\n\njobs:\n  build-and-push:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n\n      - name: Login to GitHub Container Registry\n        uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n\n      - name: Build and push Docker image\n        uses: docker/build-push-action@v5\n        with:\n          context: .\n          push: true\n          tags: ghcr.io/${{ github.repository }}/queue-service:${{ github.ref_name }}\n```\n\n## Рішення автора\n- Workflow активується лише при створенні тегів, що починаються з 'v'.\n- Використано мінімальні дозволи: читання вмісту та запис у GHCR.\n- Використано версії дій з прив'язкою до тегів для забезпечення безпеки.\n- Додано обмеження часу виконання (timeout-minutes) для оптимізації витрат.\n\n## Припущення\n- Dockerfile розташований у кореневій директорії репозиторію.\n- Назва образу буде queue-service.\n- Репозиторій є публічним або приватним у межах однієї організації.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 3 з 3\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використовуються динамічні теги (v4, v3, v5) для дій, які можуть змінюватися і не гарантують цілісність коду. → Використовуйте повні хеші commit SHA для всіх сторонніх дій (наприклад, actions/checkout@b4ffde65f46336addea8671619a9e32a265b4c48), щоб уникнути несанкціонованих змін у коді дій.\n\n## Вартість (оцінка 5 хв на запуск)\n- **medium**: Відсутність використання кешу Docker-шарів призводить до повного перезбирання образу при кожному запуску. → Використовуйте 'cache-from' та 'cache-to' у 'docker/build-push-action', щоб кешувати шари Docker на GitHub Actions Cache або Registry.\n- **low**: Відсутність 'concurrency' налаштувань для скасування старих запусків, якщо було створено кілька тегів поспіль. → Додайте параметр 'concurrency' з 'cancel-in-progress: true' на рівні робочого процесу, щоб уникнути черг у випадках частого створення тегів.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved).",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.33,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 1.93,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"publish-docker.yml\",\n  \"workflow_yaml\": \"name: Build and Push Docker Image\\n\\non:\\n  push:\\n    tags:\\n      - 'v*'\\n\\npermissions:\\n  contents: read\\n  packages: write\\n\\njobs:\\n  build-and-push:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 20\\n    steps:\\n      - name: Check"
+    },
+    {
+      "t": 1.93,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 2.98,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутність використання кешу Docker-шарів призводить до повного перезбирання образу при кожному запуску.\",\n      \"recommendation\": \"Використовуйте 'cache-from' та 'cache-to' у 'docker/build-push-acti"
+    },
+    {
+      "t": 3.45,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використовуються динамічні теги (v4, v3, v5) для дій, які можуть змінюватися і не гарантують цілісність коду.\",\n      \"recommendation\": \"Використовуйте повні х"
+    },
+    {
+      "t": 3.45,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 4.36,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Рекомендується замінити теги дій (v4, v3, v5) на конкретні хеші commit SHA для підвищення безпеки.\",\n    \"Додайте конфігурацію 'cache-from' та 'cache-to' у 'docker/build-push-action' для прискорення збірки через кешування шарів.\",\n    \"Додайте блок 'co"
+    },
+    {
+      "t": 4.36,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 4.36,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `publish-docker.yml`\n\nЗапит: Після створення тегу v* зібрати Docker-образ сервісу електронної черги і опублікувати його в GitHub Container Registry.\n\n## Workflow\n```yaml\nname: Build and Push Docker Image\n\non:\n  push:\n    tags:\n      - 'v*'\n\npermissions:\n  contents: read\n  packages: write\n"
+    }
+  ]
+}

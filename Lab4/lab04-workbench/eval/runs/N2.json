@@ -1,0 +1,97 @@
+{
+  "id": "N2",
+  "kind": "team",
+  "text": "Після злиття в main застосовувати Terraform у envs/dev; доступ до AWS лише через OIDC.",
+  "run_id": "ba64b48117a6",
+  "llm_calls": {
+    "pipeline_writer": 1,
+    "cost_reviewer": 1,
+    "security_reviewer": 1,
+    "devops_lead": 1
+  },
+  "tokens": 5120,
+  "seconds": 5.19,
+  "stop_reason": "approved",
+  "drafts": 1,
+  "kb_sources": [
+    "Найменші привілеї в IAM#Чому ролі кращі за постійні ключі",
+    "Середовища dev, staging і prod#Що має відрізнятися між dev, staging і prod",
+    "Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ",
+    "Середовища dev, staging і prod#Середовища dev, staging і prod"
+  ],
+  "file_name": "terraform-dev.yml",
+  "workflow": "name: Terraform Apply Dev\non:\n  push:\n    branches:\n      - main\npermissions:\n  contents: read\n  id-token: write\njobs:\n  terraform-apply:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    defaults:\n      run:\n        working-directory: envs/dev\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Configure AWS credentials\n        uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}\n          aws-region: eu-central-1\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n        with:\n          terraform_version: 1.9.0\n      - name: Terraform Init\n        run: terraform init\n      - name: Terraform Apply\n        run: terraform apply -auto-approve\n",
+  "report": "# Workflow `terraform-dev.yml`\n\nЗапит: Після злиття в main застосовувати Terraform у envs/dev; доступ до AWS лише через OIDC.\n\n## Workflow\n```yaml\nname: Terraform Apply Dev\non:\n  push:\n    branches:\n      - main\npermissions:\n  contents: read\n  id-token: write\njobs:\n  terraform-apply:\n    runs-on: ubuntu-latest\n    timeout-minutes: 20\n    defaults:\n      run:\n        working-directory: envs/dev\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Configure AWS credentials\n        uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}\n          aws-region: eu-central-1\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n        with:\n          terraform_version: 1.9.0\n      - name: Terraform Init\n        run: terraform init\n      - name: Terraform Apply\n        run: terraform apply -auto-approve\n```\n\n## Рішення автора\n- Використано тригер на push до гілки main для автоматизації після злиття.\n- Налаштовано OIDC через aws-actions/configure-aws-credentials для безпечного доступу до AWS [[Найменші привілеї в IAM#Чому ролі кращі за постійні ключі]].\n- Робоча директорія встановлена на envs/dev відповідно до структури для середовищ [[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]].\n- Встановлено least-privilege permissions: id-token потрібен для OIDC, contents для читання коду.\n\n## Припущення\n- У репозиторії існує структура каталогів згідно з вимогами до середовищ (envs/dev).\n- Налаштовано OIDC провайдер в AWS та створено IAM роль з довірою до GitHub Actions.\n- Бекенд Terraform для dev уже налаштований у каталозі envs/dev.\n- Секрет AWS_ROLE_ARN містить ARN IAM ролі з правами лише для середовища dev.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 3 з 3\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (permissions): Permissions for GITHUB_TOKEN are explicitly defined but allow broader access than strictly required, as only contents:read and id-token:write are needed. → Explicitly set permissions to only those needed by adding 'pull-requests: none' or similar if not required, though the current configuration is acceptable.\n- **low** (supply_chain): Third-party actions are referenced using version tags which can be modified or deleted, although they are generally considered stable. → Pin actions to specific commit SHAs if you require strict immutability, or ensure that you trust the current release tag strategy for the used actions.\n\n## Вартість (оцінка 3 хв на запуск)\n- **medium**: Відсутнє кешування плагінів та модулів Terraform, що призводить до повторного завантаження при кожному запуску. → Використовуйте cache в hashicorp/setup-terraform або стандартний actions/cache для директорії .terraform, щоб уникнути завантаження провайдерів з реєстру.\n- **low**: Відсутній механізм concurrency для зупинки застарілих запусків у разі швидкого послідовного коміту в main. → Додайте concurrency: group: terraform-dev-apply, cancel-in-progress: true у налаштування workflow для економії ресурсів при витісненні запуску новим комітом.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved).",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.34,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.65,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-dev.yml\",\n  \"workflow_yaml\": \"name: Terraform Apply Dev\\non:\\n  push:\\n    branches:\\n      - main\\npermissions:\\n  contents: read\\n  id-token: write\\njobs:\\n  terraform-apply:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 20\\n    defaults:\\n      run:\\n        workin"
+    },
+    {
+      "t": 2.66,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 3.71,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 3,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутнє кешування плагінів та модулів Terraform, що призводить до повторного завантаження при кожному запуску.\",\n      \"recommendation\": \"Використовуйте cache в hashicorp/setup-terraform або стандарт"
+    },
+    {
+      "t": 4.07,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"medium\",\n      \"issue\": \"Permissions for GITHUB_TOKEN are explicitly defined but allow broader access than strictly required, as only contents:read and id-token:write are needed.\",\n    "
+    },
+    {
+      "t": 4.07,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 5.19,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Додайте параметр 'cache: true' до кроку 'Setup Terraform' для прискорення виконання за рахунок кешування провайдерів та модулів.\",\n    \"Налаштуйте 'concurrency' на рівні workflow, щоб автоматично скасовувати попередні запуски при надходженні нових комі"
+    },
+    {
+      "t": 5.19,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 5.19,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `terraform-dev.yml`\n\nЗапит: Після злиття в main застосовувати Terraform у envs/dev; доступ до AWS лише через OIDC.\n\n## Workflow\n```yaml\nname: Terraform Apply Dev\non:\n  push:\n    branches:\n      - main\npermissions:\n  contents: read\n  id-token: write\njobs:\n  terraform-apply:\n    runs-on: ub"
+    }
+  ]
+}

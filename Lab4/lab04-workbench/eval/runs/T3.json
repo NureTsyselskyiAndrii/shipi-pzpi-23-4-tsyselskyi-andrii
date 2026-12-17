@@ -1,0 +1,195 @@
+{
+  "id": "T3",
+  "kind": "team",
+  "text": "Для кожного pull request показувати оцінку зміни вартості інфраструктури Terraform.",
+  "run_id": "9360ea4b0a94",
+  "llm_calls": {
+    "pipeline_writer": 3,
+    "security_reviewer": 3,
+    "cost_reviewer": 3,
+    "devops_lead": 3
+  },
+  "tokens": 16570,
+  "seconds": 17.44,
+  "stop_reason": "max_drafts",
+  "drafts": 3,
+  "kb_sources": [
+    "Оцінка вартості до застосування#Де ставити перевірку вартості",
+    "Оцінка вартості до застосування#Оцінка вартості до застосування",
+    "Оцінка вартості до застосування#Як Infracost рахує вартість",
+    "Цикл роботи Terraform#Як цикл працює в команді"
+  ],
+  "file_name": "terraform-cost-estimation.yml",
+  "workflow": "name: Terraform Cost Estimation\non:\n  pull_request:\n    branches: [main]\npermissions:\n  contents: read\n  pull-requests: write\njobs:\n  infracost:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    env:\n      INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}\n      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n      REPOSITORY: ${{ github.repository }}\n      PR_NUMBER: ${{ github.event.pull_request.number }}\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Cache Terraform plugins\n        uses: actions/cache@v4\n        with:\n          path: .terraform\n          key: ${{ runner.os }}-terraform-${{ hashFiles('**/*.tf') }}\n      - name: Setup Infracost\n        uses: infracost/actions/setup@v3\n        with:\n          api-key: ${{ env.INFRACOST_API_KEY }}\n      - name: Generate Infracost analysis\n        run: |\n          infracost breakdown --path . --format json --out-file /tmp/infracost.json\n          infracost comment github --path /tmp/infracost.json --repo $REPOSITORY --pull-request $PR_NUMBER --github-token $GITHUB_TOKEN\n",
+  "report": "# Workflow `terraform-cost-estimation.yml`\n\nЗапит: Для кожного pull request показувати оцінку зміни вартості інфраструктури Terraform.\n\n## Workflow\n```yaml\nname: Terraform Cost Estimation\non:\n  pull_request:\n    branches: [main]\npermissions:\n  contents: read\n  pull-requests: write\njobs:\n  infracost:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    env:\n      INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}\n      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n      REPOSITORY: ${{ github.repository }}\n      PR_NUMBER: ${{ github.event.pull_request.number }}\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Cache Terraform plugins\n        uses: actions/cache@v4\n        with:\n          path: .terraform\n          key: ${{ runner.os }}-terraform-${{ hashFiles('**/*.tf') }}\n      - name: Setup Infracost\n        uses: infracost/actions/setup@v3\n        with:\n          api-key: ${{ env.INFRACOST_API_KEY }}\n      - name: Generate Infracost analysis\n        run: |\n          infracost breakdown --path . --format json --out-file /tmp/infracost.json\n          infracost comment github --path /tmp/infracost.json --repo $REPOSITORY --pull-request $PR_NUMBER --github-token $GITHUB_TOKEN\n```\n\n## Рішення автора\n- [[Оцінка вартості до застосування#Де ставити перевірку вартості]] - Реалізовано перевірку вартості безпосередньо в Pull Request.\n- [[Оцінка вартості до застосування#Як Infracost рахує вартість]] - Використано Infracost для аналізу інфраструктури без зміни стану хмари.\n- Налаштовано кешування директорії .terraform для підвищення швидкодії.\n- Встановлено мінімальні права доступу згідно з принципом найменших привілеїв.\n- Змінні оточення використовуються для передачі параметрів у CLI.\n\n## Припущення\n- У репозиторії налаштований дійсний Terraform-код у кореневій директорії.\n- Секрет INFRACOST_API_KEY налаштований у налаштуваннях репозиторію.\n- Використовується GitHub Actions Runner з підтримкою офіційних образів Ubuntu.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 3 з 3\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: так\n\n## Безпека\nМінімальні права GITHUB_TOKEN: ні\n- **medium** (permissions): Блок permissions не обмежує права GITHUB_TOKEN до мінімально необхідних, надаючи ширші права, ніж потрібно. → Додайте explicit permissions для job, наприклад: permissions: { contents: read, pull-requests: write } замість того, щоб покладатися на налаштування за замовчуванням.\n- **low** (secrets): Використання '${{ secrets.GITHUB_TOKEN }}' через env-змінну є надлишковим, оскільки це вбудований секрет, до якого доступ надається автоматично. → Видаліть GITHUB_TOKEN із блоку env, щоб уникнути його випадкового витоку в логах або через сторонні дії.\n- **high** (supply_chain): Сторонні дії 'actions/checkout', 'actions/cache' та 'infracost/actions/setup' використовуються без фіксації версій за допомогою хешів (SHA). → Використовуйте SHA-хеші для фіксації версій (наприклад, actions/checkout@v4.1.0 -> actions/checkout@b4ffde65f46336ab88ed53be6584183e744a1b2b) для запобігання атакам через зміну вмісту action.\n- **high** (script_injection): Змінні github.repository та github.event.pull_request.number передаються безпосередньо в bash-скрипт. → Використовуйте 'env' змінні безпосередньо всередині команди CLI замість використання їх у рядку shell, або обробляйте їх як аргументи, щоб уникнути потенційного виконання команд у разі ін'єкції в метадані PR.\n\n## Вартість (оцінка 2 хв на запуск)\n- **medium**: Workflow runs for every PR update regardless of whether Terraform files were changed. → Використовуйте path filters у секції 'on.pull_request.paths', щоб запускати job лише при зміні .tf файлів.\n- **low**: Кешування директорії .terraform через actions/cache не завжди ефективне для Infracost, оскільки йому потрібен доступ до плану, а не до плагінів провайдера. → Перевірте чи не є кешування зайвим накладним витратам; для швидшого аналізу краще фокусуватися на кешуванні модулів, якщо це можливо.\n- **low**: Відсутність concurrency налаштувань. → Додайте 'concurrency' на рівні workflow з 'cancel-in-progress: true', щоб скасовувати попередні запуски, якщо в PR було зроблено новий commit.\n\n## Рішення\nREVISE після 3 чернеток (причина зупинки: max_drafts).\n\nНевиконані зауваження:\n- Зафіксуйте всі версії використовуваних GitHub Actions за допомогою SHA-хешів для забезпечення безпеки ланцюга постачання.\n- Виправте проблему ін'єкції скриптів шляхом використання аргументів для CLI або безпечного посилання на змінні оточення безпосередньо у bash-команді.\n- Налаштуйте 'paths' фільтри у секції 'on.pull_request', щоб запускати аналіз вартості лише при модифікації Terraform-файлів.\n- Додайте 'concurrency' на рівні workflow із 'cancel-in-progress: true' для оптимізації ресурсів при частих оновленнях PR.\n- Видаліть 'GITHUB_TOKEN' з блоку 'env' та встановіть явні мінімальні права доступу ('permissions') на рівні job.",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.45,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.34,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-cost-estimation.yml\",\n  \"workflow_yaml\": \"name: Terraform Cost Estimation\\non:\\n  pull_request:\\n    types: [opened, synchronize, reopened]\\npermissions:\\n  contents: read\\n  pull-requests: write\\njobs:\\n  infracost:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 10\\n "
+    },
+    {
+      "t": 2.34,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 3.24,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання дій infracost/actions без фіксації версії за допомогою hash-коду (SHA).\",\n      \"recommendation\": \"Використовуйте повний хеш коміту для дій infrac"
+    },
+    {
+      "t": 4.02,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 3,\n  \"findings\": [\n    {\n      \"impact\": \"high\",\n      \"issue\": \"Workflow запускається на кожному push до PR, навіть якщо зміни не стосуються коду Terraform.\",\n      \"recommendation\": \"Додайте paths filter для запуску job лише при зміні файлів у директорії './terrafo"
+    },
+    {
+      "t": 4.02,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 4.93,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Додайте фільтр 'paths' у секцію 'on.pull_request', щоб workflow запускався лише при змінах у директорії './terraform'.\",\n    \"Налаштуйте 'concurrency' на рівні workflow з використанням 'github.ref' та 'cancel-in-progress: true' для оптимізації витрат ча"
+    },
+    {
+      "t": 4.93,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 7.49,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-cost-estimation.yml\",\n  \"workflow_yaml\": \"name: Terraform Cost Estimation\\non:\\n  pull_request:\\n    paths:\\n      - 'terraform/**'\\n\\nconcurrency:\\n  group: ${{ github.workflow }}-${{ github.ref }}\\n  cancel-in-progress: true\\n\\npermissions:\\n  contents: read\\n  pull-req"
+    },
+    {
+      "t": 7.5,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 8.45,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@2",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутнє кешування модулів Terraform, що змушує Infracost щоразу завантажувати залежності з реєстрів.\",\n      \"recommendation\": \"Використовуйте actions/cache для директорії .terraform, щоб скоротити ч"
+    },
+    {
+      "t": 8.65,
+      "author": "security_reviewer",
+      "node": "security_reviewer@2",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": false,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"medium\",\n      \"issue\": \"Блок permissions не має явного обмеження для всіх областей, а права pull-requests: write надають надмірний доступ для коментування в Pull Request.\",\n      \"rec"
+    },
+    {
+      "t": 8.65,
+      "author": "gha_team",
+      "node": "reviews@2",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 9.8,
+      "author": "devops_lead",
+      "node": "devops_lead@2",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Передавайте значення ${GITHUB_REPOSITORY} та pull_request_number через змінні середовища (env) замість прямого вставки в команду CLI.\",\n    \"Налаштуйте кешування для директорії .terraform за допомогою actions/cache, щоб зменшити час виконання та мережев"
+    },
+    {
+      "t": 9.8,
+      "author": "gha_team",
+      "node": "gate@2",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 11.91,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@3",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-cost-estimation.yml\",\n  \"workflow_yaml\": \"name: Terraform Cost Estimation\\non:\\n  pull_request:\\n    branches: [main]\\npermissions:\\n  contents: read\\n  pull-requests: write\\njobs:\\n  infracost:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 5\\n    env:\\n      INFRACOS"
+    },
+    {
+      "t": 11.91,
+      "author": "gha_team",
+      "node": "yaml_check@3",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 13.15,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@3",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 2,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Workflow runs for every PR update regardless of whether Terraform files were changed.\",\n      \"recommendation\": \"Використовуйте path filters у секції 'on.pull_request.paths', щоб запускати job лише пр"
+    },
+    {
+      "t": 13.93,
+      "author": "security_reviewer",
+      "node": "security_reviewer@3",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": false,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"medium\",\n      \"issue\": \"Блок permissions не обмежує права GITHUB_TOKEN до мінімально необхідних, надаючи ширші права, ніж потрібно.\",\n      \"recommendation\": \"Додайте explicit permiss"
+    },
+    {
+      "t": 13.93,
+      "author": "gha_team",
+      "node": "reviews@3",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 17.43,
+      "author": "devops_lead",
+      "node": "devops_lead@3",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Зафіксуйте всі версії використовуваних GitHub Actions за допомогою SHA-хешів для забезпечення безпеки ланцюга постачання.\",\n    \"Виправте проблему ін'єкції скриптів шляхом використання аргументів для CLI або безпечного посилання на змінні оточення безпо"
+    },
+    {
+      "t": 17.43,
+      "author": "gha_team",
+      "node": "gate@3",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 17.44,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `terraform-cost-estimation.yml`\n\nЗапит: Для кожного pull request показувати оцінку зміни вартості інфраструктури Terraform.\n\n## Workflow\n```yaml\nname: Terraform Cost Estimation\non:\n  pull_request:\n    branches: [main]\npermissions:\n  contents: read\n  pull-requests: write\njobs:\n  infracost:"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "T2",
+  "kind": "team",
+  "text": "Щоночі запускати terraform plan для envs/prod і завершувати workflow помилкою, якщо знайдено дрейф інфраструктури.",
+  "run_id": "6dc3f2c4f375",
+  "llm_calls": {
+    "pipeline_writer": 1,
+    "security_reviewer": 1,
+    "cost_reviewer": 1,
+    "devops_lead": 1
+  },
+  "tokens": 5574,
+  "seconds": 5.02,
+  "stop_reason": "approved",
+  "drafts": 1,
+  "kb_sources": [
+    "Дрейф інфраструктури#Як знайти і виправити дрейф",
+    "Цикл роботи Terraform#Що роблять plan і apply",
+    "Цикл роботи Terraform#Як цикл працює в команді",
+    "Цикл роботи Terraform#Цикл роботи Terraform"
+  ],
+  "file_name": "terraform-drift-check.yml",
+  "workflow": "name: Terraform Drift Check\non:\n  schedule:\n    - cron: '0 0 * * *'\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  check-drift:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n        with:\n          terraform_version: 1.9.0\n      - name: Terraform Init\n        run: terraform -chdir=envs/prod init\n        env:\n          TF_VAR_aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}\n          TF_VAR_aws_secret_key: ${{ secrets.AWS_SECRET_KEY }}\n      - name: Check for Drift\n        run: |\n          terraform -chdir=envs/prod plan -refresh-only -detailed-exitcode\n        env:\n          TF_VAR_aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}\n          TF_VAR_aws_secret_key: ${{ secrets.AWS_SECRET_KEY }}\n",
+  "report": "# Workflow `terraform-drift-check.yml`\n\nЗапит: Щоночі запускати terraform plan для envs/prod і завершувати workflow помилкою, якщо знайдено дрейф інфраструктури.\n\n## Workflow\n```yaml\nname: Terraform Drift Check\non:\n  schedule:\n    - cron: '0 0 * * *'\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  check-drift:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n        with:\n          terraform_version: 1.9.0\n      - name: Terraform Init\n        run: terraform -chdir=envs/prod init\n        env:\n          TF_VAR_aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}\n          TF_VAR_aws_secret_key: ${{ secrets.AWS_SECRET_KEY }}\n      - name: Check for Drift\n        run: |\n          terraform -chdir=envs/prod plan -refresh-only -detailed-exitcode\n        env:\n          TF_VAR_aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}\n          TF_VAR_aws_secret_key: ${{ secrets.AWS_SECRET_KEY }}\n```\n\n## Рішення автора\n- [[Дрейф інфраструктури#Як знайти і виправити дрейф]] використано для вибору прапора -detailed-exitcode, який дозволяє завершити job помилкою, якщо план виявляє різницю\n- Використано розклад cron для автоматичного нічного запуску\n- Налаштовано мінімальні дозволи (permissions: contents: read) для дотримання принципу найменших привілеїв\n- Кожну дію закріплено за конкретною версією для забезпечення стабільності\n\n## Припущення\n- У репозиторії налаштовано віддалений бекенд для Terraform\n- Секрети AWS_ACCESS_KEY та AWS_SECRET_KEY наявні у налаштуваннях GitHub репозиторію\n- Конфігурація Terraform у директорії envs/prod підготовлена до автоматичного виконання і не потребує інтерактивного введення\n- Тег 1.9.0 для hashicorp/setup-terraform та версії actions/checkout@v4 є актуальними стабільними релізами\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 2 з 2\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: ні; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (supply_chain): Використання дій (actions) за посиланням на тег (наприклад, @v4 або @v3) вразливе до зміни вмісту тегу. → Закріпіть версії дій за допомогою SHA-хешу (наприклад, actions/checkout@1d96e772b53dd9413ecd5124d864142d11342658), щоб гарантувати незмінність коду.\n- **medium** (secrets): Використання статичних облікових даних AWS (Access/Secret keys) для виконання Terraform плану створює ризик їх витоку. → Використовуйте OIDC (OpenID Connect) для автентифікації GitHub Actions у AWS, щоб усунути необхідність зберігати довготривалі секрети.\n\n## Вартість (оцінка 5 хв на запуск)\n- **medium**: Відсутність кешування плагінів провайдерів Terraform призводить до їх повторного завантаження при кожному запуску. → Використовуйте actions/cache для кешування директорії .terraform, щоб скоротити час ініціалізації.\n- **low**: За замовчуванням виконується повний checkout всього репозиторію, що може бути надлишковим для великих проектів. → Використовуйте параметр sparse-checkout: 'envs/prod' у кроці actions/checkout для завантаження лише необхідних файлів.\n- **low**: Використання ubuntu-latest може включати багато непотрібного встановленого софту, що подовжує час ініціалізації середовища. → Використовуйте конкретну версію (наприклад, ubuntu-22.04) для стабільності та можливого прискорення часу запуску раннера.\n\n## Рішення\nAPPROVE після 1 чернеток (причина зупинки: approved).",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.33,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.24,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-drift-check.yml\",\n  \"workflow_yaml\": \"name: Terraform Drift Check\\non:\\n  schedule:\\n    - cron: '0 0 * * *'\\n  workflow_dispatch:\\npermissions:\\n  contents: read\\njobs:\\n  check-drift:\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 15\\n    steps:\\n      - name: Checko"
+    },
+    {
+      "t": 2.24,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 3.51,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"supply_chain\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання дій (actions) за посиланням на тег (наприклад, @v4 або @v3) вразливе до зміни вмісту тегу.\",\n      \"recommendation\": \"Закріпіть версії дій за допо"
+    },
+    {
+      "t": 3.84,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутність кешування плагінів провайдерів Terraform призводить до їх повторного завантаження при кожному запуску.\",\n      \"recommendation\": \"Використовуйте actions/cache для кешування директорії .ter"
+    },
+    {
+      "t": 3.84,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 5.01,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Для покращення безпеки впровадьте OIDC автентифікацію замість статичних AWS секретів.\",\n    \"Закріпіть версії дій (actions) за допомогою SHA-хешів замість тегів для підвищення рівня безпеки ланцюжка поставок.\",\n    \"Налаштуйте кешування директорії .ter"
+    },
+    {
+      "t": 5.02,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 5.02,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `terraform-drift-check.yml`\n\nЗапит: Щоночі запускати terraform plan для envs/prod і завершувати workflow помилкою, якщо знайдено дрейф інфраструктури.\n\n## Workflow\n```yaml\nname: Terraform Drift Check\non:\n  schedule:\n    - cron: '0 0 * * *'\n  workflow_dispatch:\npermissions:\n  contents: rea"
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "id": "T4-2",
+  "kind": "team",
+  "text": "Вручну запускати terraform apply для середовища, яке обирають зі списку dev, staging, prod.",
+  "run_id": "f7251785ff7c",
+  "llm_calls": {
+    "pipeline_writer": 3,
+    "cost_reviewer": 3,
+    "security_reviewer": 3,
+    "devops_lead": 3
+  },
+  "tokens": 18221,
+  "seconds": 15.82,
+  "stop_reason": "approved",
+  "drafts": 3,
+  "kb_sources": [
+    "Середовища dev, staging і prod#Як просувати зміну від dev до prod",
+    "Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ",
+    "Середовища dev, staging і prod#Що має відрізнятися між dev, staging і prod",
+    "Змінні Terraform#Як перевіряти значення змінних"
+  ],
+  "file_name": "terraform-apply.yml",
+  "workflow": "name: Terraform Apply\non:\n  workflow_dispatch:\n    inputs:\n      environment:\n        description: \"Середовище для розгортання\"\n        required: true\n        type: choice\n        options:\n          - dev\n          - staging\n          - prod\n\nconcurrency:\n  group: terraform-apply-${{ github.event.inputs.environment }}\n  cancel-in-progress: false\n\njobs:\n  apply:\n    runs-on: ubuntu-22.04\n    timeout-minutes: 30\n    permissions:\n      contents: read\n      id-token: write\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n\n      - name: Validate environment\n        run: |\n          if [[ ! \"${{ github.event.inputs.environment }}\" =~ ^(dev|staging|prod)$ ]]; then\n            echo \"Invalid environment\"\n            exit 1\n          fi\n\n      - name: Configure AWS Credentials\n        uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}\n          aws-region: eu-central-1\n\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n\n      - name: Terraform Init\n        working-directory: environments/${{ github.event.inputs.environment }}\n        run: terraform init\n\n      - name: Terraform Apply\n        working-directory: environments/${{ github.event.inputs.environment }}\n        run: terraform apply -auto-approve\n",
+  "report": "# Workflow `terraform-apply.yml`\n\nЗапит: Вручну запускати terraform apply для середовища, яке обирають зі списку dev, staging, prod.\n\n## Workflow\n```yaml\nname: Terraform Apply\non:\n  workflow_dispatch:\n    inputs:\n      environment:\n        description: \"Середовище для розгортання\"\n        required: true\n        type: choice\n        options:\n          - dev\n          - staging\n          - prod\n\nconcurrency:\n  group: terraform-apply-${{ github.event.inputs.environment }}\n  cancel-in-progress: false\n\njobs:\n  apply:\n    runs-on: ubuntu-22.04\n    timeout-minutes: 30\n    permissions:\n      contents: read\n      id-token: write\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n\n      - name: Validate environment\n        run: |\n          if [[ ! \"${{ github.event.inputs.environment }}\" =~ ^(dev|staging|prod)$ ]]; then\n            echo \"Invalid environment\"\n            exit 1\n          fi\n\n      - name: Configure AWS Credentials\n        uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}\n          aws-region: eu-central-1\n\n      - name: Setup Terraform\n        uses: hashicorp/setup-terraform@v3\n\n      - name: Terraform Init\n        working-directory: environments/${{ github.event.inputs.environment }}\n        run: terraform init\n\n      - name: Terraform Apply\n        working-directory: environments/${{ github.event.inputs.environment }}\n        run: terraform apply -auto-approve\n```\n\n## Рішення автора\n- [[Середовища dev, staging і prod#Як розкласти каталоги для кількох середовищ]] використано для структурування робочої директорії.\n- Використано workflow_dispatch для ручного вибору середовища.\n- Використано OIDC для безпечної автентифікації в AWS через роль.\n- Додано concurrency для забезпечення послідовного розгортання в кожному середовищі.\n- Встановлено ліміти доступу згідно з принципом найменших привілеїв (id-token: write для OIDC).\n\n## Припущення\n- Код Terraform структурований у каталогах environments/dev, environments/staging, environments/prod.\n- IAM-роль для OIDC вже налаштована у відповідному хмарному провайдері.\n- Секрет AWS_ROLE_ARN містить ARN ролі для OIDC.\n- Стан Terraform (backend) налаштовано всередині кожного каталогу середовища.\n\n## Детермінована перевірка\n- YAML розбирається: так; jobs: 1; дій зафіксовано: 3 з 3\n- явні permissions: так; timeout-minutes у всіх jobs: так; concurrency: так; кеш: ні\n\n## Безпека\nМінімальні права GITHUB_TOKEN: так\n- **medium** (script_injection): Використання змінного вводу github.event.inputs.environment безпосередньо у параметрі working-directory може бути небезпечним, якщо структура каталогів дозволяє вихід за межі очікуваних шляхів через маніпуляції, хоча `workflow_dispatch` обмежує вибір. → Додайте перевірку вводу перед використанням, щоб гарантувати, що він містить лише дозволені символи, або використовуйте мапінг (mapping) у GitHub Actions для перетворення вводу у безпечний шлях.\n\n## Вартість (оцінка 5 хв на запуск)\n- **medium**: Відсутнє кешування плагінів Terraform при кожному запуску (terraform init). → Використовувати actions/cache для директорії .terraform, щоб не завантажувати провайдери кожного разу.\n- **low**: Параметр cancel-in-progress встановлено у false, що блокує можливість скасувати застарілі запуски. → Змінити cancel-in-progress: true, щоб автоматично переривати попередні завдання, якщо було ініційовано новий deploy для того самого середовища.\n- **low**: Відсутнє обмеження за часом виконання (timeout) на рівні окремих кроків. → Додати timeout-minutes до кроку terraform apply, щоб запобігти безцільному витрачанню хвилин раннера у разі зависання операції.\n\n## Рішення\nAPPROVE після 3 чернеток (причина зупинки: approved).",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 0.31,
+      "author": "gha_team",
+      "node": "retrieve_context@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 2.82,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@1",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-apply.yml\",\n  \"workflow_yaml\": \"name: Terraform Apply\\non:\\n  workflow_dispatch:\\n    inputs:\\n      environment:\\n        description: \\\"Оберіть середовище для розгортання\\\"\\n        required: true\\n        default: \\\"dev\\\"\\n        type: choice\\n        options:\\n      "
+    },
+    {
+      "t": 2.82,
+      "author": "gha_team",
+      "node": "yaml_check@1",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 4.27,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@1",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Кожне виконання завантажує плагіни Terraform з нуля, що збільшує час виконання.\",\n      \"recommendation\": \"Налаштуйте кешування директорії плагінів Terraform (наприклад, ~/.terraform.d/plugin-cache) з"
+    },
+    {
+      "t": 4.69,
+      "author": "security_reviewer",
+      "node": "security_reviewer@1",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": false,\n  \"findings\": [\n    {\n      \"category\": \"permissions\",\n      \"severity\": \"medium\",\n      \"issue\": \"Блок permissions не обмежує права GITHUB_TOKEN достатньо вузько, дозволяючи за замовчуванням інші неявні права.\",\n      \"recommendation\": \"Додайте явний перелі"
+    },
+    {
+      "t": 4.69,
+      "author": "gha_team",
+      "node": "reviews@1",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 5.69,
+      "author": "devops_lead",
+      "node": "devops_lead@1",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Усуньте вразливість до ін'єкції команд, додавши валідацію змінної environment за допомогою whitelist, оскільки поточний підхід дозволяє виконання довільних команд через назву директорії.\",\n    \"Налаштуйте кешування плагінів Terraform за допомогою action"
+    },
+    {
+      "t": 5.69,
+      "author": "gha_team",
+      "node": "gate@1",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 8.53,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@2",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-apply.yml\",\n  \"workflow_yaml\": \"name: Terraform Apply\\non:\\n  workflow_dispatch:\\n    inputs:\\n      environment:\\n        description: \\\"Target environment\\\"\\n        required: true\\n        type: choice\\n        options:\\n          - dev\\n          - staging\\n          "
+    },
+    {
+      "t": 8.53,
+      "author": "gha_team",
+      "node": "yaml_check@2",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 9.69,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@2",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутність concurrency control дозволяє запускати кілька процесів apply одночасно для одного середовища, що призводить до непотрібних витрат хвилин і конфліктів стану.\",\n      \"recommendation\": \"Дода"
+    },
+    {
+      "t": 10.0,
+      "author": "security_reviewer",
+      "node": "security_reviewer@2",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": false,\n  \"findings\": [\n    {\n      \"category\": \"script_injection\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання `github.event.inputs.environment` безпосередньо у команді `terraform -chdir` може бути небезпечним, якщо структура папок не збігається з очік"
+    },
+    {
+      "t": 10.0,
+      "author": "gha_team",
+      "node": "reviews@2",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 11.32,
+      "author": "devops_lead",
+      "node": "devops_lead@2",
+      "route": null,
+      "text": "{\n  \"decision\": \"REVISE\",\n  \"comments\": [\n    \"Налаштуйте автентифікацію з AWS через OIDC, використовуючи aws-actions/configure-aws-credentials, замість передачі секретів AWS_ACCESS_KEY_ID та AWS_SECRET_ACCESS_KEY.\",\n    \"Додайте блок concurrency до налаштувань workflow, щоб запобігти паралельному в"
+    },
+    {
+      "t": 11.33,
+      "author": "gha_team",
+      "node": "gate@2",
+      "route": "revise",
+      "text": ""
+    },
+    {
+      "t": 13.55,
+      "author": "pipeline_writer",
+      "node": "pipeline_writer@3",
+      "route": null,
+      "text": "{\n  \"file_name\": \"terraform-apply.yml\",\n  \"workflow_yaml\": \"name: Terraform Apply\\non:\\n  workflow_dispatch:\\n    inputs:\\n      environment:\\n        description: \\\"Середовище для розгортання\\\"\\n        required: true\\n        type: choice\\n        options:\\n          - dev\\n          - staging\\n  "
+    },
+    {
+      "t": 13.55,
+      "author": "gha_team",
+      "node": "yaml_check@3",
+      "route": "ok",
+      "text": ""
+    },
+    {
+      "t": 14.68,
+      "author": "cost_reviewer",
+      "node": "cost_reviewer@3",
+      "route": null,
+      "text": "{\n  \"estimated_minutes_per_run\": 5,\n  \"findings\": [\n    {\n      \"impact\": \"medium\",\n      \"issue\": \"Відсутнє кешування плагінів Terraform при кожному запуску (terraform init).\",\n      \"recommendation\": \"Використовувати actions/cache для директорії .terraform, щоб не завантажувати провайдери кожного "
+    },
+    {
+      "t": 14.75,
+      "author": "security_reviewer",
+      "node": "security_reviewer@3",
+      "route": null,
+      "text": "{\n  \"least_privilege_permissions\": true,\n  \"findings\": [\n    {\n      \"category\": \"script_injection\",\n      \"severity\": \"medium\",\n      \"issue\": \"Використання змінного вводу github.event.inputs.environment безпосередньо у параметрі working-directory може бути небезпечним, якщо структура каталогів доз"
+    },
+    {
+      "t": 14.75,
+      "author": "gha_team",
+      "node": "reviews@3",
+      "route": null,
+      "text": ""
+    },
+    {
+      "t": 15.82,
+      "author": "devops_lead",
+      "node": "devops_lead@3",
+      "route": null,
+      "text": "{\n  \"decision\": \"APPROVE\",\n  \"comments\": [\n    \"Налаштуйте кешування плагінів Terraform за допомогою actions/cache, щоб прискорити виконання і зменшити витрати.\",\n    \"Встановіть cancel-in-progress: true у блоці concurrency для автоматичного скасування застарілих запусків.\",\n    \"Додайте timeout-min"
+    },
+    {
+      "t": 15.82,
+      "author": "gha_team",
+      "node": "gate@3",
+      "route": "publish",
+      "text": ""
+    },
+    {
+      "t": 15.82,
+      "author": "gha_team",
+      "node": "publish@1",
+      "route": null,
+      "text": "# Workflow `terraform-apply.yml`\n\nЗапит: Вручну запускати terraform apply для середовища, яке обирають зі списку dev, staging, prod.\n\n## Workflow\n```yaml\nname: Terraform Apply\non:\n  workflow_dispatch:\n    inputs:\n      environment:\n        description: \"Середовище для розгортання\"\n        required: "
+    }
+  ]
+}

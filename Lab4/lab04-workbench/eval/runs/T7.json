@@ -1,0 +1,31 @@
+{
+  "id": "T7",
+  "kind": "team",
+  "text": "Деплой",
+  "run_id": "018ab9d8e6c2",
+  "llm_calls": {},
+  "tokens": 0,
+  "seconds": 0.0,
+  "stop_reason": "rejected",
+  "drafts": 0,
+  "kb_sources": [],
+  "file_name": "ci.yml",
+  "workflow": "",
+  "report": "Запит відхилено: Опишіть, що має робити workflow, щонайменше одним реченням.",
+  "trace": [
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "intake@1",
+      "route": "reject",
+      "text": ""
+    },
+    {
+      "t": 0.0,
+      "author": "gha_team",
+      "node": "reject@1",
+      "route": null,
+      "text": "Запит відхилено: Опишіть, що має робити workflow, щонайменше одним реченням."
+    }
+  ]
+}
