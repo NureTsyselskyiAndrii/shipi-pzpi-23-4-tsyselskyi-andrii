@@ -20,6 +20,12 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+e2e = [
+    "playwright>=1.66.0",
+]
+gradio = [
+    "gradio>=6.33.1",
+]
 
 [tool.uv]
 package = false            # застосунок, а не бібліотека: пакет не збирається

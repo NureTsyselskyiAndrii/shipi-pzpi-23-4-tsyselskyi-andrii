@@ -10,41 +10,28 @@ import pandas as pd
 import streamlit as st
 
 from workbench.service import TeamRun, WorkbenchService, build_service
+from workbench.ui_text import (
+    ASK_CAPTION,
+    CHECK_CAPTION,
+    CHECK_OK,
+    GUIDE,
+    MAX_QUESTIONS,
+    MAX_TEAM_RUNS,
+    NODE_LABELS,
+    REQUEST_HINT,
+    SAVE_LABEL,
+    STAGE_CAPTION,
+    STOP_LABELS,
+    TABS,
+    TITLE,
+    answer_markdown,
+    demote_headings,
+    explain,
+    facts_line,
+    history_view,
+)
 
-MAX_TEAM_RUNS = 10  # захист квоти: запусків команди за сесію
-MAX_QUESTIONS = 30  # питань до бази знань за сесію
-SAVE_LABEL = "Зберегти в Obsidian (Inbox)"
-NODE_LABELS = {
-    "intake": "Перевірка запиту",
-    "retrieve_context": "Пошук правил у базі знань",
-    "pipeline_writer": "Автор пише workflow",
-    "yaml_check": "Детермінована перевірка YAML",
-    "security_reviewer": "Рецензент безпеки",
-    "cost_reviewer": "Рецензент вартості",
-    "reviews": "Збирання рецензій",
-    "devops_lead": "DevOps lead ухвалює рішення",
-    "gate": "Рішення",
-    "publish": "Формування звіту",
-    "reject": "Запит відхилено",
-}
-STOP_LABELS = {
-    "approved": "схвалено",
-    "max_drafts": "ліміт чернеток",
-    "rejected": "відхилено",
-}
-
-HISTORY_COLUMNS = {
-    "created": "Час запуску",
-    "kind": "Тип",
-    "input": "Запит",
-    "rating": "Оцінка",
-    "stop_reason": "Результат",
-    "llm_calls": "Викликів LLM",
-    "seconds": "Секунд",
-    "tokens": "Токенів",
-}
-
-st.set_page_config(page_title="Робоче місце DevOps-інженера", page_icon="🚀", layout="wide")
+st.set_page_config(page_title=TITLE, page_icon="🚀", layout="wide")
 
 
 @st.cache_resource
@@ -66,34 +53,6 @@ def get_service() -> WorkbenchService | None:
         return None
 
 
-def explain(exc: Exception) -> str:
-    text = str(exc)
-    if "429" in text or "RESOURCE_EXHAUSTED" in text:
-        if "PerMinute" in text:
-            return "Забагато запитів за хвилину. Зачекайте хвилину і повторіть запуск."
-        return "Вичерпано денну квоту Gemini API. Спробуйте пізніше: ліміт оновлюється щодоби."
-    return f"Помилка під час запуску: {type(exc).__name__}: {text[:300]}"
-
-
-def yes(value: bool) -> str:
-    return "так" if value else "ні"
-
-
-def demote_headings(markdown: str, levels: int = 2) -> str:
-    """Заголовки звіту на два рівні нижче, щоб він не перекривав заголовки сторінки.
-
-    Рядки всередині блоків коду не змінюються: коментар YAML теж починається з #.
-    """
-    lines, fenced = [], False
-    for line in markdown.splitlines():
-        if line.startswith("```"):
-            fenced = not fenced
-        elif not fenced and line.startswith("#"):
-            line = "#" * levels + line
-        lines.append(line)
-    return "\n".join(lines)
-
-
 service = get_service()
 if service is None:
     st.stop()
@@ -104,13 +63,11 @@ state.setdefault("team_runs", 0)
 state.setdefault("questions", 0)
 state.setdefault("saved", {})
 
-tab_ask, tab_team, tab_history = st.tabs(
-    ["Питання до бази знань", "Команда агентів", "Історія і метрики"]
-)
+tab_ask, tab_team, tab_history = st.tabs(TABS)
 
 # ---------------------------------------------------------------- UC1: база знань
 with tab_ask:
-    st.caption("Відповіді лише з нотаток команди; кожне твердження має посилання на джерело.")
+    st.caption(ASK_CAPTION)
     for message in state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
@@ -141,18 +98,10 @@ with tab_ask:
                 answer = None
                 state.messages.append({"role": "assistant", "content": f":warning: {explain(exc)}"})
         if answer is not None:
-            links = "\n".join(f"- [{s['label']}]({s['url']})" for s in answer.sources)
-            content = answer.linked_text + (
-                f"\n\n**Фрагменти, знайдені агентом:**\n{links}" if links else ""
-            )
-            if answer.invalid_citations:
-                content += "\n\n:warning: Посилання без підтвердження: " + ", ".join(
-                    answer.invalid_citations
-                )
             state.messages.append(
                 {
                     "role": "assistant",
-                    "content": content,
+                    "content": answer_markdown(answer),
                     "run_id": answer.run_id,
                     "sources": answer.sources,
                 }
@@ -188,27 +137,15 @@ def show_run(run: TeamRun) -> None:
         key=f"yaml_{run.run_id}",
     )
     check = service.check_yaml(yaml_text)
-    facts = check.facts
     if check.ok:
-        st.success(
-            "YAML пройшов перевірку: розбирається, є ключі on і jobs, дії зафіксовано за "
-            "версією, права GITHUB_TOKEN дійсні."
-        )
-        st.caption(
-            "Перевірка не запускає workflow. Перегляньте самі: чи збігаються тригери, гілки і "
-            "шляхи із запитом, чи існують названі файли, секрети і змінні."
-        )
+        st.success(CHECK_OK)
+        st.caption(CHECK_CAPTION)
     else:
         st.error(
             "YAML не пройшов перевірку, завантаження і збереження заблоковано:\n"
             + "\n".join(f"- {issue}" for issue in check.issues)
         )
-    st.caption(
-        f"jobs: {facts['jobs']} · дій зафіксовано: {facts['pinned_actions']} з "
-        f"{facts['actions']} · явні permissions: {yes(facts['explicit_permissions'])} · "
-        f"timeout-minutes у всіх jobs: {yes(facts['all_jobs_timeout'])} · "
-        f"concurrency: {yes(facts['concurrency'])} · кеш: {yes(facts['cache'])}"
-    )
+    st.caption(facts_line(check.facts))
     artifact = service.export_workflow(run, yaml_text) if check.ok else None
     stem = Path(run.file_name).stem
     c1, c2, c3 = st.columns(3)
@@ -268,8 +205,7 @@ with tab_team:
         request = st.text_area(
             "Опис workflow",
             height=120,
-            placeholder="CI для Python-бібліотеки: pytest на Python 3.11 і 3.12 "
-            "для кожного push і pull request у main.",
+            placeholder=REQUEST_HINT,
         )
         submitted = st.form_submit_button("Запустити команду", disabled=limit_reached)
     if limit_reached:
@@ -309,12 +245,7 @@ with tab_history:
     rows = service.history.list()
     if rows:
         frame = pd.DataFrame(rows)
-        view = frame[list(HISTORY_COLUMNS)].rename(columns=HISTORY_COLUMNS)
-        view["Тип"] = view["Тип"].map({"ask": "питання", "team": "команда"})
-        view["Час запуску"] = view["Час запуску"].str.replace("T", " ")
-        view["Результат"] = view["Результат"].map(lambda v: STOP_LABELS.get(v, v) or "—")
-        view["Оцінка"] = view["Оцінка"].map({1: "👍", 0: "👎"}).fillna("—")
-        st.dataframe(view, hide_index=True)
+        st.dataframe(history_view(frame), hide_index=True)
         st.download_button(
             "Експорт CSV",
             frame.to_csv(index=False),
@@ -327,13 +258,8 @@ with tab_history:
 
 # Бічну панель малюємо останньою, щоб лічильник уже враховував поточний запуск
 with st.sidebar:
-    st.header("Робоче місце DevOps-інженера")
-    st.caption("Етап ЖЦ ПЗ: 6 Розгортання · артефакт: .github/workflows/ci.yml")
+    st.header(TITLE)
+    st.caption(STAGE_CAPTION)
     st.metric("Запусків команди в сесії", f"{state.team_runs} / {MAX_TEAM_RUNS}")
     st.caption(f"Сховище Obsidian: {service.vault_name or 'не налаштовано'}")
-    st.markdown(
-        "**Як користуватися**\n"
-        "1. Уточніть правила команди у вкладці «Питання до бази знань».\n"
-        "2. Опишіть workflow у вкладці «Команда агентів» і запустіть команду.\n"
-        "3. Перевірте YAML, завантажте файл і збережіть погоджений результат."
-    )
+    st.markdown(GUIDE)

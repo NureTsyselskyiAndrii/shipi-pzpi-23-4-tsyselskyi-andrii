@@ -1,5 +1,7 @@
 """Тести інтерфейсу Streamlit без браузера (streamlit.testing.v1.AppTest)."""
 
+import importlib
+
 from streamlit.testing.v1 import AppTest
 
 from tests.fixtures import QUESTION, REQUEST, UNPINNED_YAML
@@ -98,6 +100,9 @@ def test_history_tab_shows_runs(service):
 
 
 def test_missing_configuration_is_reported(monkeypatch):
+    # .env читається під час першого імпорту kb.config; без цього рядка застосунок
+    # прочитав би його вже після delenv, і результат залежав би від порядку тестів
+    importlib.import_module("kb.config")
     monkeypatch.delenv("OBSIDIAN_VAULT", raising=False)
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
