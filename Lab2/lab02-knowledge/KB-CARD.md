@@ -7,8 +7,8 @@
 - Дата: 17.12.2026
 - Автор: Цисельський А. О., група ПЗПІ-23-4, e-mail tsyselskyiandrey@gmail.com
 - Ліцензія: код – MIT; нотатки – CC BY 4.0
-- Посилання на архів сховища: <посилання на kb-vault-v1.0.0.zip на Google Диску>
-- Посилання на архів проєкту: <посилання на lab02-knowledge-v1.0.0.zip на Google Диску>
+- Посилання на архів сховища: https://drive.google.com/drive/folders/1TTM1yQ94vkcnz3GVGUstoSEJaGCqZxYQ (файл `kb-vault-v1.0.0.zip`)
+- Посилання на архів проєкту: https://drive.google.com/drive/folders/1TTM1yQ94vkcnz3GVGUstoSEJaGCqZxYQ (файл `lab02-knowledge-v1.0.0.zip`)
 
 ## 2. Призначення
 

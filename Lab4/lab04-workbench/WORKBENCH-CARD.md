@@ -7,7 +7,7 @@
 - Дата: 17.12.2026
 - Автор: Цисельський А. О., група ПЗПІ-23-4, e-mail tsyselskyiandrey@gmail.com
 - Ліцензія: MIT
-- Посилання на архів: <посилання на lab04-workbench-v1.0.0.zip на Google Диску>
+- Посилання на архів: https://drive.google.com/drive/folders/1TTM1yQ94vkcnz3GVGUstoSEJaGCqZxYQ (файл `lab04-workbench-v1.0.0.zip`)
 
 ## 2. Призначення
 
