@@ -75,6 +75,7 @@ uv run python -m eval.klm                         # розрахунковий �
 uv run python -m eval.real_runs                   # справжні запуски з real_requests.json
 uv run python -m eval.apply_ratings               # оцінки -> журнал -> eval/runs.csv
 uv run python -m eval.sus eval/sus_responses.csv  # SUS після юзабіліті-сесій
+uv run python -m eval.sus eval/example_sus_responses.csv  # SUS на ілюстративному прикладі
 sqlite3 workbench.db "SELECT kind, created, llm_calls, rating FROM runs"
 ```
 
@@ -97,4 +98,5 @@ uv run --group e2e --group gradio pytest e2e
 Запити, відповіді і трасування - у `eval/real_requests.json` і `eval/runs/`, оцінки з
 поясненнями - у `eval/ratings.csv`.
 `eval/usability_protocol.csv` і `eval/sus_responses.csv` порожні: сесій з учасниками ще
-не було. `eval/klm.csv` - розрахунок за моделлю KLM, а не виміри з користувачами.
+не було. Файли `eval/example_*.csv` показують, як їх заповнювати: значення в них
+ілюстративні й не є результатами вимірювань. `eval/klm.csv` - розрахунок за моделлю KLM, а не виміри з користувачами.
